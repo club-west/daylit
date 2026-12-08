@@ -1,0 +1,49 @@
+{
+  "name": "@clubwest/ambient",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Page color solved from the light (sun, sky and room) in place of a light/dark switch, with text contrast held throughout.",
+  "keywords": [
+    "theme",
+    "dark-mode",
+    "color",
+    "oklch",
+    "contrast",
+    "design-tokens",
+    "css-variables",
+    "ambient-light"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./global": "./dist/ambient.global.js"
+  },
+  "unpkg": "./dist/ambient.global.js",
+  "jsdelivr": "./dist/ambient.global.js",
+  "files": [
+    "src",
+    "dist",
+    "index.d.ts"
+  ],
+  "scripts": {
+    "build": "esbuild src/index.js --bundle --format=iife --global-name=Ambient --minify \"--banner:js=/*! Ambient: page color solved from the light. MIT. */ /* eslint-disable */\" --target=es2019 --outfile=dist/ambient.global.js",
+    "check": "node check.js",
+    "test": "pnpm build && node check.js"
+  },
+  "packageManager": "pnpm@10.27.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

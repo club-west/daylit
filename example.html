@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ambient: the whole integration</title>
+
+<!-- 1. The library, and one call, before first paint so the page never flashes the wrong side. -->
+<script src="dist/ambient.global.js"></script>
+<script>
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem('ambient-example') || '{}'); } catch (e) {}
+  window.ambient = Ambient.watch({
+    mode: saved.mode || 'auto',           // the reader's choice, if they made one
+    place: saved.place || 'inside',
+    fixed: { brand: '#c8553d', good: 152, bad: 27 },   // hues that must not move with the sun
+  });
+</script>
+
+<!-- 2. Styles that only ever reference the properties. There is no color value below this line. -->
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 56px 24px 96px;
+    background: var(--ambient-bg); color: var(--ambient-ink);
+    font: 17px/1.55 ui-serif, Georgia, "Times New Roman", serif;
+  }
+  main { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 34px; line-height: 1.12; letter-spacing: -0.01em; margin: 0 0 16px; font-weight: 600; text-wrap: balance; }
+  h2 { font-size: 20px; margin: 0 0 12px; font-weight: 600; }
+  p { margin: 0 0 16px; color: var(--ambient-ink-2); }
+  a { color: var(--ambient-accent); text-underline-offset: 3px; }
+  small, .quiet { color: var(--ambient-ink-3); font-size: 14px; }
+  code { font: 14px/1.4 ui-monospace, Menlo, monospace; background: var(--ambient-well); padding: 1px 5px; }
+  :focus-visible { outline: 2px solid var(--ambient-accent); outline-offset: 2px; }
+
+  .sheet {
+    background: var(--ambient-surface); border: 1px solid var(--ambient-line);
+    box-shadow: var(--ambient-shadow-sheet); padding: 24px; margin: 32px 0;
+  }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; margin: 0; font: 15px/1.4 ui-sans-serif, system-ui, sans-serif; }
+  dt { color: var(--ambient-ink-3); }
+  dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: end; font: 14px/1.3 ui-sans-serif, system-ui, sans-serif; }
+  label { display: grid; gap: 5px; color: var(--ambient-ink-2); }
+  select, button, input {
+    font: inherit; font-size: 15px; color: var(--ambient-ink); min-height: 40px; padding: 0 12px; border-radius: 0;
+    background: var(--ambient-well); border: 1px solid var(--ambient-line-strong);
+  }
+  button { cursor: pointer; }
+  button.brand { background: var(--ambient-brand); color: var(--ambient-on-brand); border-color: transparent; box-shadow: var(--ambient-shadow-raised); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; font: 15px/1.3 ui-sans-serif, system-ui, sans-serif; }
+  .pill { padding: 4px 10px; border-radius: 999px; }
+  .pill.good { background: var(--ambient-good-wash); color: var(--ambient-good); }
+  .pill.bad { background: var(--ambient-bad-wash); color: var(--ambient-bad); }
+  .pill.brand { background: var(--ambient-brand-wash); color: var(--ambient-brand); }
+  .planes { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 20px; }
+  .planes div { padding: 18px 14px 40px; font: 14px/1.3 ui-sans-serif, system-ui, sans-serif; }
+  .planes div:nth-child(1) { background: var(--ambient-plane-1); }
+  .planes div:nth-child(2) { background: var(--ambient-plane-2); }
+  .planes div:nth-child(3) { background: var(--ambient-plane-3); }
+</style>
+</head>
+<body>
+<main>
+  <h1>One script, one call, and no color written down</h1>
+  <p>Every color on this page is a custom property that the library keeps current. It reads this device's clock, works out where the sun is, estimates the light, and solves each color so the text stays readable. View source: the integration is the two blocks in the head.</p>
+  <p class="quiet">A browser cannot measure the room, so the light is an estimate. Tell it more below and it gets better.</p>
+
+  <section class="sheet" aria-labelledby="believes">
+    <h2 id="believes">What this page believes right now</h2>
+    <dl>
+      <dt>Sun's clock</dt><dd id="rSolar"></dd>
+      <dt>Sun</dt><dd id="rSun"></dd>
+      <dt>Light</dt><dd id="rLux"></dd>
+      <dt>Hue of the light</dt><dd id="rHue"></dd>
+      <dt>Side</dt><dd id="rSide"></dd>
+      <dt>Body text</dt><dd id="rInk"></dd>
+    </dl>
+  </section>
+
+  <div class="controls">
+    <label>Which side
+      <select id="mode">
+        <option value="auto">Follow the light</option>
+        <option value="system">Follow my system</option>
+        <option value="light">Always light</option>
+        <option value="dark">Always dark</option>
+      </select>
+    </label>
+    <label>Where you are
+      <select id="place"><option value="inside">Inside</option><option value="outside">Outside</option></select>
+    </label>
+    <label>Sky
+      <select id="sky"></select>
+    </label>
+    <button type="button" id="locate">Use my location</button>
+  </div>
+  <p class="quiet" id="locNote" style="margin-top:10px">Without a location it assumes 40° north and the middle of your time zone. Coordinates never leave this page.</p>
+
+  <section class="sheet" aria-labelledby="pieces">
+    <h2 id="pieces">The pieces</h2>
+    <p>Secondary text sits at 7 to 1 or better. <span class="quiet">Quiet text never drops under 4.5 to 1.</span> <a href="#pieces">A link takes the accent</a>, the complement of the page. The terracotta is a brand color given as <code>#c8553d</code>: it keeps its hue and gives up only as much lightness as it must.</p>
+    <div class="row">
+      <button type="button" class="brand">Brand button</button>
+      <button type="button">Plain button</button>
+      <input type="text" value="A text field" aria-label="A text field" size="12">
+    </div>
+    <div class="row">
+      <span class="pill good">✓ Paid</span>
+      <span class="pill bad">Overdue</span>
+      <span class="pill brand">New</span>
+    </div>
+    <div class="planes"><div id="p1"></div><div id="p2"></div><div id="p3"></div></div>
+  </section>
+</main>
+
+<!-- 3. Optional: controls, and a readout of what the library is thinking. -->
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  var lon; // set once the reader shares a location
+  var clock = function (h) { var m = Math.round(h * 60) % 1440; return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+  function render(r) {
+    var a = r.atm, now = Ambient.solar(new Date(), lon);
+    $('rSolar').textContent = clock(now.hour);
+    $('rSun').textContent = (a.sun.el >= 0 ? Math.round(a.sun.el) + '° above' : Math.round(-a.sun.el) + '° below') + ' the horizon';
+    $('rLux').textContent = 'about ' + (a.lux >= 100 ? Math.round(a.lux / 10) * 10 : Math.round(a.lux)).toLocaleString() + ' lux';
+    $('rHue').textContent = a.light + ', at ' + Math.round(a.vivid * 100) + '% strength';
+    $('rSide').textContent = r.side + (a.e > 0 && a.e < 1 ? ' (crossing)' : '');
+    $('rInk').textContent = Ambient.worst(r.tokens.ink.Y, a.Ys).toFixed(1) + ' to 1 at worst';
+    ['p1', 'p2', 'p3'].forEach(function (id, i) { $(id).textContent = a.planes[i]; });
+  }
+  Object.keys(Ambient.SKIES).forEach(function (k) { $('sky').add(new Option(Ambient.SKIES[k].label, k)); });
+  $('mode').value = saved.mode || 'auto';
+  $('place').value = saved.place || 'inside';
+  var save = function () { try { localStorage.setItem('ambient-example', JSON.stringify({ mode: $('mode').value, place: $('place').value })); } catch (e) {} };
+  $('mode').onchange = function () { ambient.set({ mode: this.value }); save(); };
+  $('place').onchange = function () { ambient.set({ place: this.value }); save(); };
+  $('sky').onchange = function () { ambient.set({ sky: this.value }); };
+  $('locate').onclick = function () {
+    if (!navigator.geolocation) { $('locNote').textContent = 'This browser has no location service.'; return; }
+    navigator.geolocation.getCurrentPosition(function (p) {
+      lon = p.coords.longitude;
+      ambient.set({ lat: p.coords.latitude, lon: lon });
+      $('locNote').textContent = 'Using ' + p.coords.latitude.toFixed(1) + '°, ' + p.coords.longitude.toFixed(1) + '°. Coordinates never leave this page.';
+    }, function () { $('locNote').textContent = 'No location given. Still assuming 40° north and the middle of your time zone.'; });
+  };
+  ambient.set({ onChange: render });
+</script>
+</body>
+</html>

@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ambient Design System</title>
+<meta name="claude:search" content="A showcase of a design system with no fixed light or dark mode, built on color theory. The sun's position picks the hues from Itten's color wheel (the light, its complementary shade and a triad of flat planes), the sky sets saturation and room light sets lightness, on an example household finance dashboard with live tokens and contrast figures. Also called an adaptive, ambient, environment-aware or continuous theme; Fauvist and Bauhaus color.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght,GRAD@8..144,25..151,100..1000,-200..150&display=swap" rel="stylesheet">
+<style>
+/* layout: a conditions rail beside one ledger sheet ruled by hairlines; system notes below.
+   color: paper takes the light, the ground takes its complement, three tiles take the triad.
+   geometry: squares and circles only. */
+:root {
+  /* Resting values for a clear noon indoors. The script re-solves all of these. */
+  --bg: #e6d3ff; --surface: #fff9d3; --well: #eee1ff;
+  --line: #cebfe2; --line-strong: #8b71aa; --mute: #82788f;
+  --ink: #1c0431; --ink-2: #4f3769; --ink-3: #69587c;
+  --accent: #761ab7; --on-accent: #fdfbec; --accent-wash: #ecdfd3;
+  --plane-1: #f8dc00; --plane-2: #ff4649; --plane-3: #238cff; --shade: #a579d5;
+  --gain: #006e36; --gain-wash: #e1e7bd;
+  --loss: #ba1d1f; --loss-wash: #fadfbb;
+  --warn: #885300; --warn-wash: #f0e2b9;
+  --shadow-sheet: 0 13px 0 rgb(165,121,213);
+  --shadow-raised: 0 3px 0 rgb(165,121,213);
+  --shadow-float: 0 10px 30px rgba(0,0,0,.16);
+  --grade: 0;
+  --light-pure: #f8dc00; --shade-pure: #761ab7;
+  --lux-track: var(--well);
+  --font: "Roboto Flex", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font); font-size: 15px; line-height: 1.5;
+  font-variation-settings: "GRAD" var(--grade); font-optical-sizing: auto;
+}
+h1, h2, h3, p, dl, dd, ul, ol, figure, fieldset { margin: 0; padding: 0; }
+fieldset { border: 0; min-width: 0; }
+ul, ol { list-style: none; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sub { color: var(--ink-2); }
+.num { font-variant-numeric: tabular-nums; }
+
+.shell {
+  display: grid; grid-template-columns: 316px minmax(0, 1fr); gap: 52px;
+  max-width: 1400px; margin: 0 auto; padding: 40px clamp(16px, 3vw, 44px) 112px;
+}
+
+/* ---------- conditions rail ---------- */
+.rail {
+  position: sticky; top: 28px; align-self: start;
+  display: flex; flex-direction: column; gap: 22px;
+  max-height: calc(100vh - 56px); max-height: calc(100dvh - 56px); overflow-y: auto;
+  padding: 3px;
+}
+.rail-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rail-head h2 { font-size: 18px; font-weight: 640; font-stretch: 122%; }
+.rail-actions { display: flex; gap: 6px; }
+.btn {
+  height: 32px; padding: 0 12px; border-radius: 0; cursor: pointer; white-space: nowrap;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  font-size: 13.5px; box-shadow: var(--shadow-raised);
+}
+.btn:hover { background: var(--well); }
+.btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.more-toggle { display: none; }
+
+.clock { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: -12px; }
+.clock-time { font-size: 26px; font-weight: 560; font-stretch: 112%; letter-spacing: -0.01em; }
+.clock-sun { font-size: 13px; color: var(--ink-2); text-align: right; }
+
+.day { position: relative; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+.day:focus-within { outline: 2px solid var(--accent); outline-offset: 4px; }
+.day-sky { display: block; width: 100%; height: 34px; overflow: visible; }
+.day-sky .horizon { stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.day-sky .sunpath { fill: none; stroke: var(--ink-3); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.sun-dot {
+  position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%;
+  background: var(--light-pure); border: 1.5px solid var(--ink);
+}
+.sun-dot[data-down="true"] { background: var(--bg); border: 1.5px solid var(--ink-3); }
+.bands { margin-top: 4px; border: 1px solid var(--line-strong); overflow: hidden; }
+.band.ground { height: 22px; }
+.band.paper { height: 9px; }
+.band.p1, .band.p2, .band.p3 { height: 7px; }
+.band.ink { height: 6px; }
+.playhead { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); border-radius: 1px; pointer-events: none; }
+.day-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.day-ticks { position: relative; height: 16px; margin-top: -16px; font-size: 11.5px; color: var(--ink-3); }
+.day-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.day-ticks span:first-child { transform: none; }
+.day-ticks span:last-child { transform: translateX(-100%); }
+.hint { font-size: 12.5px; color: var(--ink-3); line-height: 1.4; }
+.strip-hint { margin-top: -14px; }
+
+.group { display: flex; flex-direction: column; gap: 8px; }
+.group > legend, .group-row label { font-size: 13px; color: var(--ink-2); padding: 0; margin-bottom: 8px; }
+.group-row { display: flex; align-items: baseline; justify-content: space-between; }
+.group-row label { margin: 0; }
+.group-row output { font-size: 13px; font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { position: relative; }
+.chip input, .seg input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span {
+  display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 16px; cursor: pointer; white-space: nowrap;
+  border: 1px solid var(--line-strong); background: var(--surface); font-size: 13.5px;
+}
+.chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-raised); }
+.chip input:focus-visible + span, .seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.seg { display: inline-flex; align-self: flex-start; gap: 2px; padding: 3px; background: var(--well); }
+.seg label { position: relative; }
+.seg span { display: block; padding: 4px 14px; font-size: 13.5px; color: var(--ink-2); cursor: pointer; }
+.seg input:checked + span { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-raised); }
+
+.slider { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; margin: 0; background: transparent; cursor: pointer; }
+.slider::-webkit-slider-runnable-track { height: 12px; border: 1px solid var(--line-strong); background: var(--lux-track); }
+.slider::-moz-range-track { height: 10px; border: 1px solid var(--line-strong); background: var(--lux-track); }
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; margin-top: -6px; border-radius: 50%;
+  background: var(--surface); border: 1.5px solid var(--ink); box-shadow: var(--shadow-raised);
+}
+.slider::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--surface); border: 1.5px solid var(--ink); box-shadow: var(--shadow-raised); }
+.lux-scale { position: relative; height: 16px; font-size: 11.5px; color: var(--ink-3); margin-top: -4px; }
+.lux-scale span { position: absolute; transform: translateX(-50%); }
+.lux-scale span:last-child { transform: translateX(-100%); }
+.check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; }
+.check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+
+.more { display: flex; flex-direction: column; gap: 22px; }
+
+/* ---------- intro ---------- */
+.main { min-width: 0; }
+.intro { display: flex; flex-direction: column; gap: 18px; margin-bottom: 36px; }
+h1 {
+  font-size: clamp(2.15rem, 1.1rem + 3.5vw, 3.7rem); line-height: 1.03; letter-spacing: -0.014em;
+  font-weight: 660; font-stretch: 130%; text-wrap: balance;
+}
+.lede { font-size: 1.13rem; color: var(--ink-2); max-width: 62ch; }
+.state { max-width: 68ch; }
+.state b { font-weight: 640; }
+
+/* ---------- ledger sheet ---------- */
+.sheet {
+  container-type: inline-size;
+  border: 1px solid var(--line); background: var(--line); box-shadow: var(--shadow-sheet);
+}
+.grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; }
+.cell { background: var(--surface); padding: 22px 24px; min-width: 0; position: relative; }
+.cell h3 { font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
+.head { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; padding-block: 14px; }
+.head h2 { font-size: 20px; font-weight: 660; font-stretch: 125%; }
+.head .asof { font-size: 13px; color: var(--ink-2); margin-right: auto; }
+.worth { grid-column: span 2; display: flex; flex-direction: column; gap: 10px; }
+.perf { grid-column: span 4; }
+.spend, .save, .alloc { grid-column: span 2; display: flex; flex-direction: column; gap: 10px; }
+.hold { grid-column: span 4; }
+.act { grid-column: span 2; }
+/* The three planes: flat color, one ink, marks either solid or hollow. */
+.plane { color: var(--ink); }
+.plane.p1 { background: var(--plane-1); }
+.plane.p2 { background: var(--plane-2); }
+.plane.p3 { background: var(--plane-3); }
+.plane h3 { color: var(--ink); font-weight: 600; }
+.plane .sub, .plane .bar-row .amt { color: var(--ink); }
+.mark { display: inline-block; width: 11px; height: 11px; margin-right: 7px; vertical-align: -1px; fill: currentColor; }
+.hero { font-size: clamp(34px, 4.3cqw, 50px); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; }
+.hero .cents { font-size: 0.5em; font-weight: 500; color: var(--ink-2); letter-spacing: 0; }
+.figure { font-size: 28px; font-weight: 600; line-height: 1.1; letter-spacing: -0.015em; }
+.figure .sub { font-size: 14px; font-weight: 400; letter-spacing: 0; }
+.status { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; font-size: 13.5px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px;
+  font-size: 13px; font-weight: 580; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.pill.gain { background: var(--gain-wash); color: var(--gain); }
+.pill.loss { background: var(--loss-wash); color: var(--loss); }
+.plane .pill { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.parts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+.parts dt { font-size: 12.5px; color: var(--ink-2); }
+.parts dd { font-variant-numeric: tabular-nums; font-weight: 500; }
+
+.cell-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.cell-head .sub { font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 10px; font-size: 13.5px; color: var(--ink-2); }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.legend b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.key { display: inline-block; width: 16px; height: 2px; border-radius: 1px; background: var(--mute); }
+.key.accent { background: var(--accent); }
+.chart { position: relative; margin-top: 6px; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { font-size: 11.5px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+.gridline { stroke: var(--line); stroke-width: 1; }
+.s-port { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.s-bench { fill: none; stroke: var(--mute); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.s-area { fill: var(--bg); } /* the area under the line is in shade */
+.dot-port { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.dot-bench { fill: var(--mute); stroke: var(--surface); stroke-width: 2; }
+.cross { stroke: var(--ink-3); stroke-width: 1; }
+.tip {
+  position: absolute; z-index: 3; pointer-events: none; min-width: 150px; padding: 8px 10px;
+  background: var(--surface); border: 1px solid var(--line-strong); box-shadow: var(--shadow-float); font-size: 13px;
+}
+.tip .tip-date { color: var(--ink-2); font-size: 12px; margin-bottom: 4px; }
+.tip .tip-row { display: flex; align-items: center; gap: 7px; }
+.tip .tip-row b { font-weight: 640; font-variant-numeric: tabular-nums; min-width: 4ch; }
+.tip .tip-row span:last-child { color: var(--ink-2); }
+.tablewrap { max-height: 262px; overflow: auto; margin-top: 10px; border: 1px solid var(--line); }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 9px 10px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; white-space: normal; }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { font-size: 12.5px; font-weight: 500; color: var(--ink-2); border-bottom: 1px solid var(--line-strong); }
+tbody td { border-bottom: 1px solid var(--line); }
+tbody tr:last-child td { border-bottom: 0; }
+.tablewrap th:first-child, .tablewrap td:first-child { padding-left: 10px; }
+.tablewrap th:last-child, .tablewrap td:last-child { padding-right: 10px; }
+.tablewrap thead th { position: sticky; top: 0; background: var(--surface); }
+.up { color: var(--gain); } .down { color: var(--loss); }
+.scroll-x { overflow-x: auto; margin-top: 8px; }
+
+.meter { position: relative; height: 14px; margin-top: 8px; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.meter-fill { height: 100%; background: var(--ink); }
+.meter-pace { position: absolute; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; background: var(--ink); }
+.cols { display: block; width: 100%; height: 44px; margin-top: 2px; overflow: visible; }
+.cols rect { vector-effect: non-scaling-stroke; stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.cols rect.solid { fill: var(--ink); }
+
+.bars { display: flex; flex-direction: column; gap: 11px; margin-top: 4px; }
+.bar-row { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; font-size: 13.5px; }
+.bar-row .amt { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bar-row .amt b { color: var(--ink); font-weight: 600; margin-right: 6px; }
+.bar-track { grid-column: 1 / -1; height: 8px; }
+.bar-fill { height: 100%; background: var(--ink); }
+
+.activity { margin-top: 6px; }
+.activity li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.activity li:last-child { border-bottom: 0; padding-bottom: 0; }
+.activity .when { grid-column: 1; font-size: 12.5px; color: var(--ink-2); }
+.activity .amount { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-variant-numeric: tabular-nums; font-weight: 500; }
+
+/* ---------- notes ---------- */
+.notes { margin-top: 76px; }
+.notes h2 { font-size: clamp(1.45rem, 1.1rem + 1.2vw, 1.9rem); line-height: 1.1; font-weight: 650; font-stretch: 126%; letter-spacing: -0.01em; text-wrap: balance; margin-bottom: 14px; }
+.notes > p { max-width: 66ch; color: var(--ink-2); }
+.notes > p + p { margin-top: 12px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 36px 44px; margin-top: 26px; align-items: start; }
+.two h3 { font-size: 13.5px; font-weight: 500; color: var(--ink-2); margin-bottom: 4px; }
+.readings > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.readings dt { color: var(--ink-2); }
+.readings dd { font-variant-numeric: tabular-nums; }
+.tok-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.tok-head h3 { margin: 0; }
+.tokens td { padding: 6px 10px; font-size: 13.5px; }
+.tokens td:first-child { display: flex; align-items: center; gap: 10px; }
+.tokens code { font-family: var(--mono); font-size: 12.5px; }
+.tokens .role { color: var(--ink-2); text-align: left; white-space: normal; }
+.swatch { flex: none; width: 22px; height: 22px; border: 1px solid var(--line-strong); }
+.figcap { font-size: 13px; color: var(--ink-2); margin-top: 8px; max-width: 66ch; min-height: 2.9em; }
+#budget { margin-top: 24px; max-width: 780px; }
+.b-band { fill: var(--surface); }
+.b-ink { fill: none; stroke: var(--mute); stroke-width: 2; }
+.b-env { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.b-floor { stroke: var(--loss); stroke-width: 1; }
+.b-now { stroke: var(--ink-3); stroke-width: 1; }
+.b-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+#budget text.strong { fill: var(--ink); font-weight: 600; }
+.sense { margin-top: 20px; max-width: 760px; }
+.sense > div { display: grid; grid-template-columns: 7em 1fr; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.sense dt { font-weight: 620; }
+.sense dd { color: var(--ink-2); }
+.sense dd b { color: var(--ink); font-weight: 560; }
+.contrasts { margin-top: 0; }
+.contrasts > div { grid-template-columns: 8.2em 1fr; padding: 10px 0; }
+.contrasts > div:first-child { padding-top: 0; }
+#wheel { max-width: 330px; }
+#wheel svg { display: block; width: 100%; height: auto; overflow: visible; }
+.w-axis, .w-tri { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.w-end { stroke: var(--ink); stroke-width: 1.5; }
+.w-mark { fill: var(--ink); stroke: var(--bg); stroke-width: 6; paint-order: stroke; }
+.w-label { font-size: 12.5px; fill: var(--ink-2); dominant-baseline: middle; }
+pre {
+  margin: 20px 0 0; padding: 16px 18px; max-width: 760px; overflow-x: auto;
+  background: var(--well); border: 1px solid var(--line); color: var(--ink);
+  font-family: var(--mono); font-size: 13px; line-height: 1.55; font-variation-settings: normal;
+}
+code { font-family: var(--mono); font-size: 0.92em; }
+
+/* ---------- narrower sheet ---------- */
+@container (max-width: 880px) {
+  .worth, .perf, .alloc, .hold, .act { grid-column: 1 / -1; }
+  .spend, .save { grid-column: span 3; }
+  .hero { font-size: 48px; }
+}
+@container (max-width: 540px) {
+  .spend, .save { grid-column: 1 / -1; }
+  .cell { padding: 18px 16px; }
+  .hero { font-size: 42px; }
+  .hold th, .hold td { padding: 8px 6px; font-size: 13px; }
+  .hold thead th { white-space: normal; vertical-align: bottom; }
+  .hold th:first-child, .hold td:first-child { padding-left: 0; }
+  .hold th:last-child, .hold td:last-child { padding-right: 0; }
+}
+
+/* ---------- small screens: the rail becomes a dock ---------- */
+@media (max-width: 940px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 28px; padding-bottom: 232px; }
+  .rail {
+    position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 20; gap: 10px;
+    max-height: 78vh; padding: 12px 16px 14px;
+    background: var(--surface); border-top: 1px solid var(--line-strong); box-shadow: var(--shadow-float);
+  }
+  .rail-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rail-head { order: 1; }
+  .clock { order: 0; margin-bottom: -6px; }
+  .clock-time { font-size: 20px; }
+  .day { order: 2; } .day-ticks { order: 3; margin-top: -8px; } .sky-group { order: 4; } .more { order: 5; }
+  .rail-head { justify-content: flex-start; }
+  .btn.more-toggle { display: inline-block; margin-left: auto; }
+  .day-sky, .sun-dot, .strip-hint, .sky-group > legend { display: none; }
+  .bands { margin-top: 0; }
+  .band.ground { height: 14px; } .band.paper { height: 6px; } .band.p1, .band.p2, .band.p3, .band.ink { height: 5px; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; padding: 2px 2px 4px; margin: 0 -2px; scrollbar-width: none; }
+  .more { display: none; gap: 14px; padding-top: 4px; }
+  .rail[data-open="true"] .more { display: flex; }
+  .two { grid-template-columns: minmax(0, 1fr); }
+  .contrasts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .notes { margin-top: 56px; }
+}
+</style>
+<script src="dist/ambient.global.js"></script>
+<script>
+/* Solve the first frame before anything paints, so the page never flashes the wrong side. */
+(function () {
+  var A = window.Ambient, d = new Date();
+  /* This page keeps bare property names (--bg, --ink) and adds three hues for money. */
+  var OPTS = { prefix: '', fixed: { gain: { h: 152, c: 0.15 }, loss: { h: 27, c: 0.19 }, warn: { h: 68, c: 0.15 } } };
+  window.readAmbient = function (env, cross) { return A.read(env, cross, OPTS); };
+  var day = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
+  var env = { hour: d.getHours() + d.getMinutes() / 60, day: day, lat: 40, sky: Object.assign({}, A.SKIES.clear), place: 'inside' };
+  var regime = A.sideOf(null, env);
+  var out = readAmbient(env, regime === 'light' ? 1 : 0), s = document.documentElement.style;
+  for (var k in out.css) s.setProperty(k, out.css[k]);
+  s.colorScheme = out.scheme;
+  window.__boot = { env: env, regime: regime, day: day };
+})();
+</script>
+</head>
+<body>
+<div class="shell">
+
+<aside class="rail" id="rail" aria-labelledby="condTitle">
+  <div class="rail-head">
+    <h2 id="condTitle">Conditions</h2>
+    <div class="rail-actions">
+      <button type="button" class="btn" id="nowBtn">Now</button>
+      <button type="button" class="btn" id="playBtn" aria-pressed="false">Play a day</button>
+    </div>
+    <button type="button" class="btn more-toggle" id="moreBtn" aria-expanded="false" aria-controls="moreBox">More</button>
+  </div>
+
+  <div class="clock">
+    <span class="clock-time" id="clockTime">12:00 pm</span>
+    <span class="clock-sun" id="clockSun"></span>
+  </div>
+
+  <div class="day" id="day">
+    <svg class="day-sky" viewBox="0 0 1440 34" preserveAspectRatio="none" aria-hidden="true">
+      <line class="horizon" x1="0" x2="1440" y1="24" y2="24"/>
+      <path class="sunpath" id="sunPath" d=""/>
+    </svg>
+    <div class="sun-dot" id="sunDot" aria-hidden="true"></div>
+    <div class="bands" aria-hidden="true">
+      <div class="band ground" id="bandGround"></div>
+      <div class="band paper" id="bandPaper"></div>
+      <div class="band p1" id="bandP1"></div>
+      <div class="band p2" id="bandP2"></div>
+      <div class="band p3" id="bandP3"></div>
+      <div class="band ink" id="bandInk"></div>
+    </div>
+    <div class="playhead" id="playhead" aria-hidden="true"></div>
+    <input class="day-input" type="range" id="time" min="0" max="1435" step="5" value="720" aria-label="Time of day">
+  </div>
+  <div class="day-ticks" aria-hidden="true">
+    <span style="left:0">12 am</span><span style="left:25%">6 am</span><span style="left:50%">noon</span><span style="left:75%">6 pm</span><span style="left:100%">12 am</span>
+  </div>
+  <p class="hint strip-hint">The strip is this page across the whole day: its ground, its paper, its three planes and its ink. Drag to move through it.</p>
+
+  <fieldset class="group sky-group">
+    <legend>Sky</legend>
+    <div class="chips">
+      <label class="chip"><input type="radio" name="sky" id="sky-clear" value="clear" checked><span>Clear</span></label>
+      <label class="chip"><input type="radio" name="sky" id="sky-partly" value="partly"><span>Some cloud</span></label>
+      <label class="chip"><input type="radio" name="sky" id="sky-overcast" value="overcast"><span>Overcast</span></label>
+      <label class="chip"><input type="radio" name="sky" id="sky-rain" value="rain"><span>Rain</span></label>
+      <label class="chip"><input type="radio" name="sky" id="sky-fog" value="fog"><span>Fog</span></label>
+      <label class="chip"><input type="radio" name="sky" id="sky-snow" value="snow"><span>Snow</span></label>
+    </div>
+  </fieldset>
+
+  <div class="more" id="moreBox">
+    <fieldset class="group">
+      <legend>Where the screen is</legend>
+      <div class="seg">
+        <label><input type="radio" name="place" id="place-inside" value="inside" checked><span>Inside</span></label>
+        <label><input type="radio" name="place" id="place-outside" value="outside"><span>Outside</span></label>
+      </div>
+    </fieldset>
+
+    <div class="group">
+      <div class="group-row"><label for="lux">Ambient light</label><output id="luxOut" for="lux"></output></div>
+      <input class="slider" type="range" id="lux" min="0" max="1000" step="1" value="500">
+      <div class="lux-scale" aria-hidden="true">
+        <span style="left:9%">dark</span><span style="left:40%">lamp</span><span style="left:58%">office</span><span style="left:82%">shade</span><span style="left:100%">sun</span>
+      </div>
+      <label class="check"><input type="checkbox" id="luxAuto" checked><span>Estimate it from the sun and sky</span></label>
+      <p class="hint">Drag the slider to stand in for a light sensor. Its track shows the ground at each light level.</p>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="intro">
+    <h1>An interface that follows the light</h1>
+    <p class="lede">Light mode and dark mode are two points on a line. This is a design system for the rest of the line. It takes three readings and gives each one a dimension of color. Where the sun is sets the hues. What the sky is doing sets how strong they are. The light in the room sets how light the page is.</p>
+    <p class="state" id="stateLine"></p>
+  </header>
+
+  <section class="sheet" aria-labelledby="ledgerTitle">
+    <div class="grid">
+      <div class="cell head">
+        <h2 id="ledgerTitle">Ledger</h2>
+        <p class="asof">Example household. Made-up figures, as of <span id="asof"></span>.</p>
+        <fieldset>
+          <div class="seg" role="radiogroup" aria-label="Period">
+            <label><input type="radio" name="range" id="range-1m" value="1M"><span>1M</span></label>
+            <label><input type="radio" name="range" id="range-3m" value="3M"><span>3M</span></label>
+            <label><input type="radio" name="range" id="range-1y" value="1Y" checked><span>1Y</span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="cell worth">
+        <h3>Net worth</h3>
+        <p class="hero">$482,310<span class="cents">.44</span></p>
+        <p class="status"><span class="pill gain"><span aria-hidden="true">▲</span> $375.09</span> <span class="sub">today, up 0.08%</span></p>
+        <dl class="parts">
+          <div><dt>Invested</dt><dd>$371,900</dd></div>
+          <div><dt>Cash</dt><dd>$38,420</dd></div>
+          <div><dt>Home equity</dt><dd>$96,000</dd></div>
+          <div><dt>Owed</dt><dd>−$24,010</dd></div>
+        </dl>
+      </div>
+
+      <div class="cell perf">
+        <div class="cell-head">
+          <div>
+            <h3>Performance</h3>
+            <p class="sub">Both lines start at 100 on <span id="perfStart"></span></p>
+          </div>
+          <button type="button" class="btn" id="perfToggle" aria-pressed="false">Table</button>
+        </div>
+        <ul class="legend">
+          <li><i class="key accent"></i>Portfolio <b id="legP"></b></li>
+          <li><i class="key"></i>60/40 benchmark <b id="legB"></b></li>
+        </ul>
+        <div class="chart" id="perfChart" tabindex="0" role="img" aria-label="Line chart of the portfolio against a 60/40 benchmark. Use the left and right arrow keys to read values."></div>
+        <div class="tip" id="perfTip" hidden></div>
+        <div class="tablewrap" id="perfTableWrap" hidden>
+          <table>
+            <thead><tr><th scope="col">Date</th><th scope="col">Portfolio</th><th scope="col">Benchmark</th></tr></thead>
+            <tbody id="perfTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="cell plane p1 spend">
+        <h3><svg class="mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 11.6 11H.4Z"/></svg>Spent in <span id="spendMonth"></span></h3>
+        <p class="figure"><span id="spendVal"></span> <span class="sub">of $5,600</span></p>
+        <div class="meter" id="spendMeter" role="meter" aria-valuemin="0" aria-valuemax="5600" aria-label="Spending against the monthly budget">
+          <div class="meter-fill" id="spendFill"></div>
+          <div class="meter-pace" id="spendPace"></div>
+        </div>
+        <p class="status"><span class="pill gain"><span aria-hidden="true">✓</span> Under pace</span> <span class="sub" id="spendNote"></span></p>
+      </div>
+
+      <div class="cell plane p2 save">
+        <h3><svg class="mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h10v10H1Z"/></svg>Savings rate</h3>
+        <p class="figure">31% <span class="sub">of take-home pay</span></p>
+        <svg class="cols" id="cols" viewBox="0 0 120 40" preserveAspectRatio="none" role="img" aria-label="Savings rate for each of the last twelve months, from 24% to 31%. This month is the solid column."></svg>
+        <p class="status"><span class="pill gain"><span aria-hidden="true">▲</span> 2 points</span> <span class="sub">from last month</span></p>
+      </div>
+
+      <div class="cell plane p3 alloc">
+        <h3><svg class="mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5.4"/></svg>Where it is invested</h3>
+        <div class="bars" id="bars"></div>
+      </div>
+
+      <div class="cell hold">
+        <h3>Holdings</h3>
+        <div class="scroll-x">
+          <table>
+            <thead><tr><th scope="col">Fund</th><th scope="col">Value</th><th scope="col">Today</th><th scope="col">Since purchase</th></tr></thead>
+            <tbody id="holdBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="cell act">
+        <h3>Recent activity</h3>
+        <ul class="activity" id="activity"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes" aria-labelledby="wheelTitle">
+    <h2 id="wheelTitle">Where the color comes from</h2>
+    <p>The hues are read off Johannes Itten's twelve-part wheel, the one he taught at the Bauhaus. The light is always somewhere on the warm side: yellow under a high sun, orange late in the afternoon, red as it sets, amber under lamps. Everything else is a fixed distance from it.</p>
+    <p>The shade sits directly opposite. Paper takes the light. The ground, the shadows and the ink take the shade, the way the Fauves painted sunlight: warm where it lands, its opposite where it does not. Three flat planes take the even triad that starts at the light, so at noon on a clear day they are yellow, red and blue. The triangle, the square and the circle stay with their tiles while the hues turn.</p>
+    <div class="two">
+      <figure>
+        <div id="wheel"></div>
+        <figcaption class="figcap" id="wheelCap"></figcaption>
+      </figure>
+      <div>
+        <h3>Itten's seven contrasts, and what drives each one here</h3>
+        <dl class="sense contrasts">
+          <div><dt>Hue</dt><dd>Three planes, each a third of the wheel from the next. <b id="cHue"></b></dd></div>
+          <div><dt>Light and dark</dt><dd>The light in the room sets how light the ground is. <b id="cValue"></b></dd></div>
+          <div><dt>Cold and warm</dt><dd>The light stays on the warm side of the wheel, so the shade always falls on the cool side. <b id="cWarm"></b></dd></div>
+          <div><dt>Complements</dt><dd>Paper takes the light. The ground, the shadows and the ink take the color opposite.</dd></div>
+          <div><dt>Simultaneous</dt><dd>A color shifts with its neighbor, so none is judged alone. Each is solved on the surface it sits on.</dd></div>
+          <div><dt>Saturation</dt><dd>The sky sets the strength. Clear air gives pure color. Cloud, rain and fog dull it. <b id="cSat"></b></dd></div>
+          <div><dt>Extension</dt><dd>The strongest colors get the least room: lines, marks and three tiles. The large areas are tints.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes" aria-labelledby="solvingTitle">
+    <h2 id="solvingTitle">What it is solving right now</h2>
+    <p>No color on this page is picked by hand. The hues come off the wheel, and only green for gains and red for losses hold still. Each lightness is searched for until the color reaches its contrast target on every surface it can sit on, so the figures in the right column hold wherever you move the conditions. The planes are solved the other way round: each is lightened, or deepened, only as far as the page's ink needs to read on it.</p>
+    <div class="two">
+      <div>
+        <h3>Readings</h3>
+        <dl class="readings" id="readings"></dl>
+      </div>
+      <div>
+        <div class="tok-head">
+          <h3>Tokens</h3>
+          <button type="button" class="btn" id="copyBtn">Copy as CSS</button>
+        </div>
+        <table class="tokens">
+          <thead><tr><th scope="col">Token</th><th scope="col" style="text-align:left">Role</th><th scope="col">Value</th><th scope="col">Contrast</th></tr></thead>
+          <tbody id="tokenBody"></tbody>
+        </table>
+        <p class="hint" style="margin-top:8px">For a plane, the figure is the page's ink on it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes" aria-labelledby="middleTitle">
+    <h2 id="middleTitle">Why the middle is short</h2>
+    <p>A page can be any lightness, but ink can only be darker or lighter than the page. On mid-grey, neither black nor white reaches much past 4.5 to 1, the minimum for body text, and nothing is left over for secondary text or color.</p>
+    <p>So the system keeps to two ranges and drifts freely inside each. When the room clearly changes it crosses the middle in about a second. The color drains to a single grey, the ink changes sides at the point where black and white are equally readable, and the color comes back. Text holds at least 4.5 to 1 the whole way across. Dusk is short outdoors too.</p>
+    <figure id="budget">
+      <div class="chart" id="budgetChart" role="img" aria-label="Chart of the best contrast black ink and white ink can reach at each page lightness. The two cross at 4.6 to 1 near the middle."></div>
+      <figcaption class="figcap" id="budgetCap"></figcaption>
+    </figure>
+  </section>
+
+  <section class="notes" aria-labelledby="senseTitle">
+    <h2 id="senseTitle">What is sensed and what is simulated</h2>
+    <p>This page moves fast so you can see it work. A product would let the readings drift over minutes, slowly enough that nobody watches the page change. Only the crossing is quick.</p>
+    <dl class="sense">
+      <div><dt>The clock</dt><dd><b>Real.</b> The page opens at the time on this device and keeps following it until you move the strip.</dd></div>
+      <div><dt>The sun</dt><dd><b>Computed</b> from today's date at 40° north. A product would use the device's rough location.</dd></div>
+      <div><dt>The sky</dt><dd><b>Simulated</b> with the buttons. A product would read cloud cover from a weather feed a few times a day.</dd></div>
+      <div><dt>The light</dt><dd><b>Estimated</b> from the other three, or set with the slider. Browsers do not expose a light sensor. A native app can read one, or use the screen's auto-brightness level as a stand-in.</dd></div>
+    </dl>
+  </section>
+
+  <section class="notes" aria-labelledby="useTitle">
+    <h2 id="useTitle">Using it</h2>
+    <p>The engine is a small library with no dependencies. On a real page, <code>watch()</code> reads the clock, estimates the light and keeps the custom properties current. Components only ever reference those.</p>
+<pre><code>const ambient = Ambient.watch({
+  lat: 36.2, lon: -85.5,          // rough is fine; neither leaves the page
+  fixed: { brand: '#c8553d' },    // hues that must not move with the sun
+});
+
+/* when a forecast arrives */
+ambient.set({ sky: Ambient.skyFromWMO(code, cloudCover) });
+
+/* then, anywhere */
+body   { background: var(--ambient-bg); color: var(--ambient-ink);
+         font-variation-settings: "GRAD" var(--ambient-grade); }
+.card  { background: var(--ambient-surface);
+         box-shadow: var(--ambient-shadow-sheet); }
+.label { color: var(--ambient-ink-2); }
+.tile  { background: var(--ambient-plane-1); }  /* text on a plane is ink */
+.buy   { background: var(--ambient-brand); color: var(--ambient-on-brand); }</code></pre>
+  </section>
+</main>
+</div>
+
+<script>
+(function () {
+'use strict';
+const A = window.Ambient;
+const $ = (id) => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs, text) => {
+  const el = document.createElementNS(NS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+};
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+};
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const today = new Date();
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const shortDate = (d) => MONTHS[d.getMonth()] + ' ' + d.getDate();
+const usd = (n, cents) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 });
+const signed = (n, digits) => (n < 0 ? '−' : '+') + Math.abs(n).toFixed(digits);
+
+/* ================= state ================= */
+const boot = window.__boot;
+const state = {
+  hour: boot.env.hour, day: boot.day, followClock: true,
+  skyKey: 'clear', sky: boot.env.sky, place: 'inside', pinnedLux: null,
+  regime: boot.regime, cross: boot.regime === 'light' ? 1 : 0,
+  playing: false, played: 0,
+};
+const envNow = () => ({ hour: state.hour, day: state.day, lat: 40, sky: state.sky, place: state.place, lux: state.pinnedLux == null ? undefined : state.pinnedLux });
+
+/* ================= formatting ================= */
+function clockText(h) {
+  const m = Math.round(h * 60) % 1440, hh = Math.floor(m / 60), mm = m % 60;
+  return ((hh + 11) % 12 + 1) + ':' + String(mm).padStart(2, '0') + (hh < 12 ? ' am' : ' pm');
+}
+function luxText(lux) {
+  if (lux < 10) return lux.toFixed(1) + ' lux';
+  if (lux < 1000) return Math.round(lux) + ' lux';
+  const mag = Math.pow(10, Math.floor(Math.log10(lux)) - 1);
+  return (Math.round(lux / mag) * mag).toLocaleString('en-US') + ' lux';
+}
+function sunText(s) {
+  if (s.el > 0.5) return 'Sun ' + Math.round(s.el) + '° up, ' + (s.rising ? 'rising' : 'setting');
+  if (s.el > -6) return s.rising ? 'First light' : 'Dusk';
+  return 'Sun is down';
+}
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const planeNames = (a) => a.planes[0] + ', ' + a.planes[1] + ' and ' + a.planes[2];
+function describe(out) {
+  const a = out.atm;
+  const strength = a.vivid < 0.97 ? ' at ' + Math.round(a.vivid * 100) + '% strength' : '';
+  let lead, depth;
+  if (a.e > 0.5) {
+    lead = cap(a.light) + ' light on the paper, a ' + a.shadeName + ' ground';
+    if (a.sunPower > 0.12) depth = (a.hard > 0.6 ? 'Hard ' : 'Soft ') + a.shadeName + ' shadows falling ' + (a.shadow.dx > 1.2 ? 'to the right' : a.shadow.dx < -1.2 ? 'to the left' : 'straight down') + '.';
+    else if (a.share.lamp > 0.5) depth = 'Lamp shadows, straight down.';
+    else depth = 'Soft, even shadows.';
+  } else {
+    lead = 'A deep ' + a.shadeName + ' ground lit in ' + a.light;
+    depth = 'No shadows, so depth comes from lighter surfaces.';
+  }
+  return lead + ', planes in ' + planeNames(a) + strength + '. ' + depth + ' Body text at ' + A.worst(out.tokens.ink.Y, a.Ys).toFixed(1) + ' to 1.';
+}
+
+/* ================= apply tokens ================= */
+const rootStyle = document.documentElement.style;
+const applied = {};
+let lastOut = null;
+function apply(out) {
+  lastOut = out;
+  for (const k in out.css) if (applied[k] !== out.css[k]) { applied[k] = out.css[k]; rootStyle.setProperty(k, out.css[k]); }
+  const scheme = out.scheme;
+  if (applied.scheme !== scheme) { applied.scheme = scheme; rootStyle.colorScheme = scheme; }
+
+  const a = out.atm, p = state.hour / 24 * 100;
+  // The light and the shade as pure colors, for the sun dot and the wheel.
+  [['--light-pure', a.K], ['--shade-pure', a.shadeK]].forEach(([name, pos]) => {
+    const w = A.pure(pos), hex = A.color(w.L, w.C * a.vivid, w.h).hex;
+    if (applied[name] !== hex) { applied[name] = hex; rootStyle.setProperty(name, hex); }
+  });
+  $('clockTime').textContent = clockText(state.hour);
+  $('clockSun').textContent = sunText(a.sun);
+  $('playhead').style.left = p + '%';
+  const dot = $('sunDot');
+  dot.style.left = p + '%';
+  dot.style.top = sunY(a.sun.el) + 'px';
+  dot.dataset.down = a.sun.el < 0 ? 'true' : 'false';
+  const t = $('time'), tv = String(Math.round(state.hour * 12) * 5 % 1440);
+  if (t.value !== tv) t.value = tv;
+  t.setAttribute('aria-valuetext', clockText(state.hour));
+
+  $('luxOut').textContent = luxText(a.lux);
+  if (state.pinnedLux == null) $('lux').value = String(Math.round((Math.log10(a.lux) + 0.5) / 5.5 * 1000));
+
+  const line = $('stateLine');
+  line.textContent = '';
+  line.appendChild(el('b', null, 'Right now: '));
+  line.appendChild(document.createTextNode(
+    clockText(state.hour) + ', ' + A.SKIES[state.skyKey].label.toLowerCase() + ', about ' + luxText(a.lux) + ' ' + state.place + '. ' + describe(out)));
+
+  updateReadings(out);
+  updateTokens(out);
+  updateBudgetDot(out);
+  updateWheel(out);
+}
+
+/* ================= frame loop ================= */
+let raf = 0, last = 0;
+function invalidate() { if (!raf) raf = requestAnimationFrame(frame); }
+function frame(now) {
+  raf = 0;
+  const dt = last ? Math.min(1000, now - last) : 16;
+  last = now;
+  let busy = false;
+
+  if (state.playing) {
+    const adv = Math.min(dt, 100) / 1000 * (24 / 52);
+    state.hour = (state.hour + adv) % 24;
+    state.played += adv;
+    if (state.played >= 24) setPlaying(false); else busy = true;
+  }
+  const target = A.SKIES[state.skyKey];
+  for (const k of ['cloud', 'wet', 'haze', 'snow']) {
+    const d = target[k] - state.sky[k];
+    if (Math.abs(d) > 0.003 && !reduceMotion) { state.sky[k] += d * (1 - Math.exp(-dt / 170)); busy = true; }
+    else state.sky[k] = target[k];
+  }
+  const env = envNow();
+  state.regime = A.sideOf(state.regime, env);
+  const goal = state.regime === 'light' ? 1 : 0;
+  if (state.cross !== goal) {
+    const step = reduceMotion ? 1 : dt / 1100;
+    state.cross = goal > state.cross ? Math.min(goal, state.cross + step) : Math.max(goal, state.cross - step);
+    if (state.cross !== goal) busy = true;
+  }
+  apply(readAmbient(env, state.cross));
+  if (busy) invalidate(); else last = 0;
+}
+
+/* ================= the day strip ================= */
+function sunY(elv) { return clamp(24 - (elv / 73.4) * 21, 2, 32); }
+function drawSunPath() {
+  let d = '';
+  for (let m = 0; m <= 1440; m += 15) d += (m ? 'L' : 'M') + m + ' ' + sunY(A.sun(m / 60, state.day, 40).el).toFixed(1);
+  $('sunPath').setAttribute('d', d);
+}
+function rebuildStrips() {
+  const sky = A.SKIES[state.skyKey];
+  const base = { day: state.day, lat: 40, sky: sky, place: state.place, lux: state.pinnedLux == null ? undefined : state.pinnedLux };
+  const rows = { bandGround: [], bandPaper: [], bandP1: [], bandP2: [], bandP3: [], bandInk: [] };
+  let regime = null;
+  const N = 96;
+  for (let i = 0; i <= N; i++) {
+    const env = Object.assign({}, base, { hour: Math.min(23.999, i / N * 24) });
+    regime = A.sideOf(regime, env);
+    const t = readAmbient(env, regime === 'light' ? 1 : 0).tokens, at = (i / N * 100).toFixed(2) + '%';
+    [['bandGround', t.bg], ['bandPaper', t.surface], ['bandP1', t.plane1], ['bandP2', t.plane2], ['bandP3', t.plane3], ['bandInk', t.ink]]
+      .forEach(([id, c]) => rows[id].push(c.hex + ' ' + at));
+  }
+  for (const id in rows) $(id).style.background = 'linear-gradient(to right,' + rows[id].join(',') + ')';
+
+  // The light slider's track: the ground at every light level, at this time and sky.
+  const stops = [], M = 44;
+  for (let i = 0; i <= M; i++) {
+    const lux = Math.pow(10, -0.5 + 5.5 * i / M);
+    const env = { hour: state.hour, day: state.day, lat: 40, sky: sky, place: state.place, lux: lux };
+    stops.push(readAmbient(env, lux > 40 ? 1 : 0).tokens.bg.hex + ' ' + (i / M * 100).toFixed(1) + '%');
+  }
+  rootStyle.setProperty('--lux-track', 'linear-gradient(to right,' + stops.join(',') + ')');
+}
+
+/* ================= controls ================= */
+function setHour(h) {
+  state.hour = clamp(h, 0, 23.999);
+  state.followClock = false;
+  invalidate();
+}
+function setPlaying(on) {
+  state.playing = on;
+  state.played = 0;
+  if (on) state.followClock = false;
+  const b = $('playBtn');
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.textContent = on ? 'Pause' : 'Play a day';
+  invalidate();
+}
+const dayBox = $('day');
+let dragging = false;
+const fromPointer = (ev) => {
+  const r = dayBox.getBoundingClientRect();
+  if (state.playing) setPlaying(false);
+  setHour(clamp((ev.clientX - r.left) / r.width, 0, 1) * 24);
+};
+dayBox.addEventListener('pointerdown', (ev) => { dragging = true; try { dayBox.setPointerCapture(ev.pointerId); } catch (e) {} fromPointer(ev); });
+dayBox.addEventListener('pointermove', (ev) => { if (dragging) fromPointer(ev); });
+const endDrag = () => { if (dragging) { dragging = false; rebuildStrips(); } };
+dayBox.addEventListener('pointerup', endDrag);
+dayBox.addEventListener('pointercancel', endDrag);
+$('time').addEventListener('input', (ev) => { if (state.playing) setPlaying(false); setHour(Number(ev.target.value) / 60); });
+$('time').addEventListener('change', rebuildStrips);
+
+$('nowBtn').addEventListener('click', () => {
+  if (state.playing) setPlaying(false);
+  const d = new Date();
+  state.hour = d.getHours() + d.getMinutes() / 60;
+  state.followClock = true;
+  rebuildStrips();
+  invalidate();
+});
+$('playBtn').addEventListener('click', () => setPlaying(!state.playing));
+$('moreBtn').addEventListener('click', () => {
+  const rail = $('rail'), open = rail.dataset.open !== 'true';
+  rail.dataset.open = open ? 'true' : 'false';
+  $('moreBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+  $('moreBtn').textContent = open ? 'Less' : 'More';
+});
+document.querySelectorAll('input[name="sky"]').forEach((r) => r.addEventListener('change', () => {
+  state.skyKey = r.value; rebuildStrips(); invalidate();
+}));
+document.querySelectorAll('input[name="place"]').forEach((r) => r.addEventListener('change', () => {
+  state.place = r.value; rebuildStrips(); invalidate();
+}));
+$('lux').addEventListener('input', (ev) => {
+  state.pinnedLux = Math.pow(10, -0.5 + 5.5 * Number(ev.target.value) / 1000);
+  $('luxAuto').checked = false;
+  invalidate();
+});
+$('lux').addEventListener('change', rebuildStrips);
+$('luxAuto').addEventListener('change', (ev) => {
+  state.pinnedLux = ev.target.checked ? null : (lastOut ? lastOut.atm.lux : 300);
+  rebuildStrips(); invalidate();
+});
+setInterval(() => {
+  if (!state.followClock || state.playing) return;
+  const d = new Date();
+  state.hour = d.getHours() + d.getMinutes() / 60;
+  invalidate();
+}, 20000);
+
+/* ================= readings and tokens ================= */
+const READINGS = [
+  ['Light', (o) => {
+    const a = o.atm, est = a.est;
+    if (state.pinnedLux != null) return luxText(a.lux) + ', set by hand';
+    if (state.place === 'outside') return luxText(a.lux) + ' under open sky';
+    const day = Math.round(est.daylight / est.lux * 100), lamp = Math.round(est.lamp / est.lux * 100);
+    if (day + lamp < 50) return luxText(a.lux) + ', mostly the screen itself';
+    return luxText(a.lux) + ': ' + day + '% daylight, ' + lamp + '% lamps';
+  }],
+  ['Sun', (o) => {
+    const s = o.atm.sun;
+    if (s.el <= 0) return Math.abs(Math.round(s.el)) + '° below the horizon';
+    return Math.round(s.el) + '° up, ' + (s.az < -15 ? 'in the south-east' : s.az > 15 ? 'in the south-west' : 'due south');
+  }],
+  ['Hue of the light', (o) => cap(o.atm.light) + ', ' + o.atm.K.toFixed(1) + ' steps round the wheel from yellow'],
+  ['Hue of the shade', (o) => cap(o.atm.shadeName) + ', directly opposite'],
+  ['Planes', (o) => cap(planeNames(o.atm))],
+  ['Saturation', (o) => Math.round(o.atm.vivid * 100) + '%' + (o.atm.vivid < 0.97 ? ', dulled by the sky' : '') + '. Sun reaching the page ' + Math.round(o.atm.sunPower * 100) + '%'],
+  ['Ground lightness', (o) => Math.round(o.atm.L * 100) + ' of 100, on the ' + (o.atm.e > 0.5 ? 'light' : 'dark') + ' side'],
+  ['Body text', (o) => 'Aims for ' + o.atm.targets.ink.toFixed(1) + ' to 1 of a possible ' + o.atm.budget.toFixed(1)],
+  ['Type grade', (o) => (o.atm.grade > 0 ? '+' : o.atm.grade < 0 ? '−' : '') + Math.abs(o.atm.grade) + (o.atm.grade < 0 ? ', thinned for light-on-dark' : o.atm.grade > 0 ? ', thickened against glare' : ', as drawn')],
+  ['Shadow', (o) => {
+    const s = o.atm.shadow;
+    if (o.atm.e < 0.5) return 'None';
+    const side = Math.abs(s.dx) < 0.5 ? '' : Math.abs(s.dx).toFixed(0) + ' px ' + (s.dx > 0 ? 'right' : 'left') + ', ';
+    return cap(o.atm.shadeName) + ', ' + side + s.dy.toFixed(0) + ' px down, ' + (s.blur < 0.5 ? 'hard edge' : 'blur ' + s.blur.toFixed(0));
+  }],
+];
+const readingNodes = READINGS.map(([name]) => {
+  const row = el('div'), dd = el('dd');
+  row.appendChild(el('dt', null, name)); row.appendChild(dd);
+  $('readings').appendChild(row);
+  return dd;
+});
+function updateReadings(out) { READINGS.forEach(([, fn], i) => { const s = fn(out); if (readingNodes[i].textContent !== s) readingNodes[i].textContent = s; }); }
+
+const TOKENS = [
+  ['bg', 'Ground'], ['surface', 'Paper'], ['well', 'Inset'], ['shade', 'Cast shadow'],
+  ['plane1', 'Plane, triangle', 2], ['plane2', 'Plane, square', 2], ['plane3', 'Plane, circle', 2],
+  ['line', 'Hairline'], ['lineStrong', 'Control border', 1],
+  ['ink', 'Text', 1], ['ink2', 'Secondary text', 1], ['ink3', 'Quiet text', 1],
+  ['accent', 'Accent', 1], ['gain', 'Gain', 1], ['loss', 'Loss', 1], ['warn', 'Warning', 1], ['mute', 'Muted mark', 1],
+];
+const cssName = (k) => '--' + k.replace(/[A-Z0-9]/g, (m) => '-' + m.toLowerCase());
+const tokenNodes = TOKENS.map(([key, role]) => {
+  const tr = el('tr'), td1 = el('td'), sw = el('span', 'swatch');
+  sw.style.background = 'var(' + cssName(key) + ')';
+  td1.appendChild(sw); td1.appendChild(el('code', null, cssName(key)));
+  const hex = el('td'), cr = el('td');
+  hex.appendChild(el('code'));
+  tr.appendChild(td1); tr.appendChild(el('td', 'role', role)); tr.appendChild(hex); tr.appendChild(cr);
+  $('tokenBody').appendChild(tr);
+  return { hex: hex.firstChild, cr: cr };
+});
+function updateTokens(out) {
+  TOKENS.forEach(([key, , measured], i) => {
+    const t = out.tokens[key], n = tokenNodes[i];
+    if (n.hex.textContent !== t.hex) n.hex.textContent = t.hex;
+    const c = measured === 2 ? A.contrast(out.tokens.ink.Y, t.Y).toFixed(1) + ' : 1'
+      : measured ? A.worst(t.Y, out.atm.Ys).toFixed(1) + ' : 1' : '';
+    if (n.cr.textContent !== c) n.cr.textContent = c;
+  });
+}
+$('copyBtn').addEventListener('click', () => {
+  if (!lastOut) return;
+  const text = A.cssText(lastOut);
+  const done = (msg) => { $('copyBtn').textContent = msg; setTimeout(() => { $('copyBtn').textContent = 'Copy as CSS'; }, 1600); };
+  try { navigator.clipboard.writeText(text).then(() => done('Copied'), () => done('Copy was blocked')); }
+  catch (e) { done('Copy was blocked'); }
+});
+
+/* ================= the wheel ================= */
+const wheel = { segs: [], v: -1, key: '' };
+const onWheel = (r, pos) => { const t = (-90 + pos * 30) * Math.PI / 180; return [r * Math.cos(t), r * Math.sin(t)]; };
+(function buildWheel() {
+  const svg = svgEl('svg', { viewBox: '-172 -172 344 344', role: 'img', 'aria-labelledby': 'wheelCap' });
+  const R1 = 78, R2 = 124, fx = (n) => n.toFixed(2);
+  for (let i = 0; i < 12; i++) {
+    const [x0, y0] = onWheel(R2, i - 0.47), [x1, y1] = onWheel(R2, i + 0.47), [x2, y2] = onWheel(R1, i + 0.47), [x3, y3] = onWheel(R1, i - 0.47);
+    wheel.segs.push(svg.appendChild(svgEl('path', {
+      d: 'M' + fx(x0) + ' ' + fx(y0) + 'A' + R2 + ' ' + R2 + ' 0 0 1 ' + fx(x1) + ' ' + fx(y1) + 'L' + fx(x2) + ' ' + fx(y2) + 'A' + R1 + ' ' + R1 + ' 0 0 0 ' + fx(x3) + ' ' + fx(y3) + 'Z' })));
+  }
+  wheel.axis = svg.appendChild(svgEl('line', { class: 'w-axis' }));
+  wheel.tri = svg.appendChild(svgEl('polygon', { class: 'w-tri' }));
+  wheel.sun = svg.appendChild(svgEl('circle', { class: 'w-end', r: 9, fill: 'var(--light-pure)' }));
+  wheel.shade = svg.appendChild(svgEl('circle', { class: 'w-end', r: 9, fill: 'var(--shade-pure)' }));
+  // the same triangle, square and circle that sit on the three tiles
+  wheel.marks = ['M0 -7.2 7.4 5.6H-7.4Z', 'M-6 -6h12v12h-12Z', 'M0 -6.6a6.6 6.6 0 1 0 .01 0Z'].map((d) => svg.appendChild(svgEl('path', { class: 'w-mark', d: d })));
+  wheel.tLight = svg.appendChild(svgEl('text', { class: 'w-label' }, 'light'));
+  wheel.tShade = svg.appendChild(svgEl('text', { class: 'w-label' }, 'shade'));
+  $('wheel').appendChild(svg);
+})();
+const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+function updateWheel(out) {
+  const a = out.atm, v = Math.round(a.vivid * 50);
+  if (wheel.v !== v) {
+    wheel.v = v;
+    wheel.segs.forEach((seg, i) => { const w = A.pure(i); seg.setAttribute('fill', A.color(w.L, w.C * a.vivid, w.h).hex); });
+  }
+  const key = a.K.toFixed(3);
+  if (wheel.key !== key) {
+    wheel.key = key;
+    const [lx, ly] = onWheel(141, a.K), [sx, sy] = onWheel(141, a.shadeK);
+    const set = (node, attrs) => { for (const k in attrs) node.setAttribute(k, attrs[k].toFixed(2)); };
+    set(wheel.axis, { x1: lx, y1: ly, x2: sx, y2: sy });
+    set(wheel.sun, { cx: lx, cy: ly });
+    set(wheel.shade, { cx: sx, cy: sy });
+    wheel.tri.setAttribute('points', a.triad.map((pos) => onWheel(74, pos).map((n) => n.toFixed(2)).join(',')).join(' '));
+    a.triad.forEach((pos, i) => { const [mx, my] = onWheel(48, pos); wheel.marks[i].setAttribute('transform', 'translate(' + mx.toFixed(2) + ' ' + my.toFixed(2) + ')'); });
+    // labels sit just outside the two dots, anchored away from them
+    [[wheel.tLight, a.K], [wheel.tShade, a.shadeK]].forEach(([node, pos]) => {
+      const [tx, ty] = onWheel(161, pos);
+      set(node, { x: tx, y: ty });
+      node.setAttribute('text-anchor', tx > 55 ? 'start' : tx < -55 ? 'end' : 'middle');
+    });
+  }
+  const pct = Math.round(a.vivid * 100);
+  setText($('wheelCap'), 'The light is at ' + a.light + ', so the shade is ' + a.shadeName + ' and the planes are ' + planeNames(a) + '.' +
+    (pct < 97 ? ' Under this sky the whole wheel is at ' + pct + '% strength.' : ''));
+  setText($('cHue'), 'Now ' + planeNames(a) + '.');
+  setText($('cValue'), 'Now ' + Math.round(a.L * 100) + ' of 100.');
+  setText($('cWarm'), 'Now ' + a.light + ' against ' + a.shadeName + '.');
+  setText($('cSat'), 'Now ' + pct + '%.');
+}
+
+/* ================= contrast budget chart ================= */
+const budget = { x: null, y: null, dot: null, rule: null, hover: false, cap: '' };
+const whiteOn = (L) => 1.05 / (L * L * L + 0.05), blackOn = (L) => (L * L * L + 0.05) / 0.05;
+function renderBudget() {
+  const box = $('budgetChart'), W = box.clientWidth, H = 250, m = { l: 44, r: 14, t: 14, b: 40 };
+  if (!W) return;
+  box.textContent = '';
+  const svg = svgEl('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H });
+  const x = (L) => m.l + (W - m.l - m.r) * L;
+  const y = (c) => m.t + (H - m.t - m.b) * (1 - Math.log(c) / Math.log(21));
+  budget.x = x; budget.y = y;
+  [[0.14, 0.25, 'dark range'], [0.8, 0.975, 'light range']].forEach(([a, b, name]) => {
+    svg.appendChild(svgEl('rect', { class: 'b-band', x: x(a), y: m.t, width: x(b) - x(a), height: H - m.t - m.b }));
+    svg.appendChild(svgEl('text', { x: (x(a) + x(b)) / 2, y: H - m.b + 30, 'text-anchor': 'middle' }, name));
+  });
+  [1, 2, 4.5, 7, 12, 21].forEach((c) => {
+    svg.appendChild(svgEl('line', { class: c === 4.5 ? 'b-floor' : 'gridline', x1: m.l, x2: W - m.r, y1: y(c), y2: y(c) }));
+    svg.appendChild(svgEl('text', { x: m.l - 8, y: y(c) + 4, 'text-anchor': 'end' }, c + ' : 1'));
+  });
+  svg.appendChild(svgEl('text', { x: m.l + 6, y: y(4.5) - 6 }, 'body text minimum'));
+  [[0, 'black'], [0.5, 'ground lightness 50'], [1, 'white']].forEach(([L, name]) =>
+    svg.appendChild(svgEl('text', { x: x(L), y: H - m.b + 15, 'text-anchor': L === 0 ? 'start' : L === 1 ? 'end' : 'middle' }, name)));
+  const path = (fn, a, b) => { let d = ''; for (let i = 0; i <= 100; i++) { const L = a + (b - a) * i / 100; d += (i ? 'L' : 'M') + x(L).toFixed(1) + ' ' + y(clamp(fn(L), 1, 21)).toFixed(1); } return d; };
+  svg.appendChild(svgEl('path', { class: 'b-ink', d: path(whiteOn, 0, 1) }));
+  svg.appendChild(svgEl('path', { class: 'b-ink', d: path(blackOn, 0, 1) }));
+  svg.appendChild(svgEl('path', { class: 'b-env', d: path((L) => Math.max(whiteOn(L), blackOn(L)), 0, 1) }));
+  svg.appendChild(svgEl('text', { class: 'strong', x: x(0.7), y: y(whiteOn(0.7)) - 8, 'text-anchor': 'middle' }, 'white ink'));
+  svg.appendChild(svgEl('text', { class: 'strong', x: x(0.4), y: y(blackOn(0.4)) - 8, 'text-anchor': 'middle' }, 'black ink'));
+  budget.rule = svgEl('line', { class: 'b-now', y1: m.t, y2: H - m.b });
+  budget.dot = svgEl('circle', { class: 'b-dot', r: 5 });
+  svg.appendChild(budget.rule); svg.appendChild(budget.dot);
+  const hit = svgEl('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent' });
+  hit.addEventListener('pointermove', (ev) => {
+    const r = svg.getBoundingClientRect(), L = clamp((ev.clientX - r.left - m.l) / (W - m.l - m.r), 0, 1);
+    budget.hover = true;
+    $('budgetCap').textContent = 'At ground lightness ' + Math.round(L * 100) + ', white ink can reach ' + whiteOn(L).toFixed(1) + ' to 1 and black ink ' + blackOn(L).toFixed(1) + ' to 1.';
+  });
+  hit.addEventListener('pointerleave', () => { budget.hover = false; $('budgetCap').textContent = budget.cap; });
+  svg.appendChild(hit);
+  box.appendChild(svg);
+  if (lastOut) updateBudgetDot(lastOut);
+}
+function updateBudgetDot(out) {
+  if (!budget.dot) return;
+  const L = out.atm.L, c = A.worst(out.tokens.ink.Y, out.atm.Ys), px = budget.x(L), py = budget.y(clamp(c, 1, 21));
+  budget.rule.setAttribute('x1', px); budget.rule.setAttribute('x2', px);
+  budget.dot.setAttribute('cx', px); budget.dot.setAttribute('cy', py);
+  budget.cap = 'The dot is this page now: ground lightness ' + Math.round(L * 100) + ', body text at ' + c.toFixed(1) + ' to 1. The shaded bands are the two ranges it lives in. Point at the chart to read any lightness.';
+  if (!budget.hover) $('budgetCap').textContent = budget.cap;
+}
+
+/* ================= example ledger data ================= */
+function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const series = (function () {
+  const r = rng(1715), g = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+  const p = [100], b = [100];
+  for (let i = 1; i < 253; i++) {
+    const rb = 0.00034 + 0.0062 * g(), rp = 1.06 * rb + 0.00012 + 0.0026 * g();
+    b.push(b[i - 1] * (1 + rb)); p.push(p[i - 1] * (1 + rp));
+  }
+  const dates = [], d = new Date(today);
+  while (dates.length < 253) { if (d.getDay() % 6 !== 0) dates.unshift(new Date(d)); d.setDate(d.getDate() - 1); }
+  return { p, b, dates };
+})();
+const SPAN = { '1M': 22, '3M': 64, '1Y': 253 };
+let range = '1Y', view = null, hoverIdx = -1;
+function slice() {
+  const n = SPAN[range], s = 253 - n, p0 = series.p[s], b0 = series.b[s];
+  return { n, dates: series.dates.slice(s), p: series.p.slice(s).map((v) => v / p0 * 100), b: series.b.slice(s).map((v) => v / b0 * 100) };
+}
+function niceStep(raw) { const mag = Math.pow(10, Math.floor(Math.log10(raw))); const f = raw / mag; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * mag; }
+
+function renderPerf() {
+  const box = $('perfChart'), W = box.clientWidth, H = 240, m = { l: 36, r: 12, t: 12, b: 26 };
+  if (!W) return;
+  const d = slice(), n = d.n;
+  const lo = Math.min.apply(null, d.p.concat(d.b)), hi = Math.max.apply(null, d.p.concat(d.b));
+  const step = niceStep((hi - lo) / 3.4), y0 = Math.floor(lo / step) * step, y1 = Math.ceil(hi / step) * step;
+  const x = (i) => m.l + (W - m.l - m.r) * i / (n - 1);
+  const y = (v) => m.t + (H - m.t - m.b) * (1 - (v - y0) / (y1 - y0));
+  box.textContent = '';
+  const svg = svgEl('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H });
+  const line = (arr) => arr.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
+  svg.appendChild(svgEl('path', { class: 's-area', d: line(d.p) + 'L' + x(n - 1) + ' ' + y(y0) + 'L' + x(0) + ' ' + y(y0) + 'Z' }));
+  for (let v = y0; v <= y1 + step / 2; v += step) {
+    svg.appendChild(svgEl('line', { class: 'gridline', x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }));
+    svg.appendChild(svgEl('text', { x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end' }, String(Math.round(v * 10) / 10)));
+  }
+  // x labels: month starts (weeks for the one-month view), thinned so they never touch
+  let lastX = -99;
+  for (let i = 1; i < n; i++) {
+    const a = d.dates[i - 1], b = d.dates[i];
+    const mark = range === '1M' ? b.getDay() < a.getDay() : b.getMonth() !== a.getMonth();
+    if (!mark || x(i) - lastX < 58 || x(i) > W - m.r - 24) continue;
+    lastX = x(i);
+    svg.appendChild(svgEl('text', { x: x(i), y: H - 7, 'text-anchor': 'middle' }, range === '1M' ? shortDate(b) : MONTHS[b.getMonth()]));
+  }
+  svg.appendChild(svgEl('path', { class: 's-bench', d: line(d.b) }));
+  svg.appendChild(svgEl('path', { class: 's-port', d: line(d.p) }));
+  svg.appendChild(svgEl('circle', { class: 'dot-bench', r: 4, cx: x(n - 1), cy: y(d.b[n - 1]) }));
+  svg.appendChild(svgEl('circle', { class: 'dot-port', r: 4, cx: x(n - 1), cy: y(d.p[n - 1]) }));
+  const cross = svgEl('g', { visibility: 'hidden' });
+  const rule = svgEl('line', { class: 'cross', y1: m.t, y2: H - m.b });
+  const cb = svgEl('circle', { class: 'dot-bench', r: 4 }), cp = svgEl('circle', { class: 'dot-port', r: 4 });
+  cross.appendChild(rule); cross.appendChild(cb); cross.appendChild(cp);
+  svg.appendChild(cross);
+  box.appendChild(svg);
+  view = { d, x, y, W, cross, rule, cb, cp, m };
+
+  $('legP').textContent = signed(d.p[n - 1] - 100, 1) + '%';
+  $('legB').textContent = signed(d.b[n - 1] - 100, 1) + '%';
+  $('perfStart').textContent = shortDate(d.dates[0]) + ', ' + d.dates[0].getFullYear();
+  const body = $('perfTableBody');
+  body.textContent = '';
+  const every = range === '1M' ? 1 : range === '3M' ? 5 : 21;
+  for (let i = n - 1; i >= 0; i -= every) {
+    const tr = el('tr');
+    tr.appendChild(el('td', null, shortDate(d.dates[i]) + (range === '1Y' ? ', ' + d.dates[i].getFullYear() : '')));
+    tr.appendChild(el('td', null, d.p[i].toFixed(1)));
+    tr.appendChild(el('td', null, d.b[i].toFixed(1)));
+    body.appendChild(tr);
+  }
+  hoverIdx = -1;
+  $('perfTip').hidden = true;
+}
+function showPoint(i) {
+  if (!view) return;
+  const v = view, d = v.d, tip = $('perfTip');
+  hoverIdx = i = clamp(i, 0, d.n - 1);
+  const px = v.x(i);
+  v.cross.setAttribute('visibility', 'visible');
+  v.rule.setAttribute('x1', px); v.rule.setAttribute('x2', px);
+  v.cb.setAttribute('cx', px); v.cb.setAttribute('cy', v.y(d.b[i]));
+  v.cp.setAttribute('cx', px); v.cp.setAttribute('cy', v.y(d.p[i]));
+  tip.textContent = '';
+  tip.appendChild(el('div', 'tip-date', shortDate(d.dates[i]) + ', ' + d.dates[i].getFullYear()));
+  [['accent', d.p[i], 'Portfolio'], ['', d.b[i], '60/40 benchmark']].forEach(([cls, val, name]) => {
+    const row = el('div', 'tip-row');
+    row.appendChild(el('i', 'key ' + cls)); row.appendChild(el('b', null, val.toFixed(1))); row.appendChild(el('span', null, name));
+    tip.appendChild(row);
+  });
+  tip.hidden = false;
+  const box = $('perfChart'), tw = tip.offsetWidth;
+  const left = px + 14 + tw > v.W ? px - 14 - tw : px + 14;
+  tip.style.left = (box.offsetLeft + clamp(left, 0, v.W - tw)) + 'px';
+  tip.style.top = (box.offsetTop + v.m.t + 4) + 'px';
+}
+function hidePoint() { if (view) view.cross.setAttribute('visibility', 'hidden'); $('perfTip').hidden = true; hoverIdx = -1; }
+const perfBox = $('perfChart');
+perfBox.addEventListener('pointermove', (ev) => {
+  if (!view) return;
+  const r = perfBox.getBoundingClientRect(), v = view;
+  showPoint(Math.round((ev.clientX - r.left - v.m.l) / (v.W - v.m.l - v.m.r) * (v.d.n - 1)));
+});
+perfBox.addEventListener('pointerleave', hidePoint);
+perfBox.addEventListener('focus', () => { if (view && hoverIdx < 0) showPoint(view.d.n - 1); });
+perfBox.addEventListener('blur', hidePoint);
+perfBox.addEventListener('keydown', (ev) => {
+  if (!view) return;
+  if (ev.key === 'ArrowLeft') { showPoint((hoverIdx < 0 ? view.d.n : hoverIdx) - 1); ev.preventDefault(); }
+  else if (ev.key === 'ArrowRight') { showPoint((hoverIdx < 0 ? view.d.n - 2 : hoverIdx) + 1); ev.preventDefault(); }
+  else if (ev.key === 'Escape') hidePoint();
+});
+document.querySelectorAll('input[name="range"]').forEach((r) => r.addEventListener('change', () => { range = r.value; renderPerf(); }));
+$('perfToggle').addEventListener('click', () => {
+  const table = $('perfTableWrap').hidden;
+  $('perfTableWrap').hidden = !table;
+  $('perfChart').hidden = table;
+  $('perfToggle').setAttribute('aria-pressed', table ? 'true' : 'false');
+  $('perfToggle').textContent = table ? 'Chart' : 'Table';
+  hidePoint();
+  if (!table) renderPerf();
+});
+
+/* static parts of the ledger */
+(function fillLedger() {
+  $('asof').textContent = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][today.getDay()] + ', ' + shortDate(today);
+  const FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const dim = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate(), pace = today.getDate() / dim;
+  const spent = Math.round(5600 * Math.max(0.02, pace - 0.021));
+  $('spendMonth').textContent = FULL[today.getMonth()];
+  $('spendVal').textContent = usd(spent);
+  $('spendFill').style.width = (spent / 5600 * 100).toFixed(1) + '%';
+  $('spendPace').style.left = (pace * 100).toFixed(1) + '%';
+  $('spendMeter').setAttribute('aria-valuenow', spent);
+  $('spendNote').textContent = 'Day ' + today.getDate() + ' of ' + dim + '. The mark is where even spending would be.';
+
+  // Twelve months of savings rate as columns from zero: earlier months hollow, this month solid.
+  [24, 26, 23, 27, 29, 25, 28, 30, 27, 29, 29, 31].forEach((v, i, all) => {
+    const h = v / 34 * 40;
+    $('cols').appendChild(svgEl('rect', { class: i === all.length - 1 ? 'solid' : '', x: i * 10 + 1.5, y: (40 - h).toFixed(2), width: 7, height: h.toFixed(2) }));
+  });
+
+  [['US stocks', 48, 178512], ['Bonds', 24, 89256], ['International stocks', 17, 63223], ['Real estate funds', 6, 22314], ['Money market', 5, 18595]]
+    .forEach(([name, pct, amt]) => {
+      const row = el('div', 'bar-row'), fig = el('span', 'amt');
+      fig.appendChild(el('b', null, pct + '%')); fig.appendChild(document.createTextNode(usd(amt)));
+      const track = el('div', 'bar-track'), fill = el('div', 'bar-fill');
+      fill.style.width = (pct / 48 * 100) + '%';
+      track.appendChild(fill);
+      row.appendChild(el('span', null, name)); row.appendChild(fig); row.appendChild(track);
+      $('bars').appendChild(row);
+    });
+
+  [['Total US Market Index', 141300, 0.42, 18.6], ['Aggregate Bond Index', 89256, -0.06, 2.4], ['International Index', 63223, 0.18, 11.2],
+    ['Small-Cap Value Index', 37212, -0.31, 7.9], ['Real Estate Index', 22314, -0.74, -3.1], ['Money Market', 18595, 0.01, 4.6]]
+    .forEach(([name, val, dayPct, total]) => {
+      const tr = el('tr');
+      tr.appendChild(el('td', null, name));
+      tr.appendChild(el('td', null, usd(val)));
+      [[dayPct, 2], [total, 1]].forEach(([v, digits]) => {
+        const td = el('td', v < 0 ? 'down' : 'up');
+        td.appendChild(el('span', null, v < 0 ? '▼ ' : '▲ ')).setAttribute('aria-hidden', 'true');
+        td.appendChild(document.createTextNode(signed(v, digits) + '%'));
+        tr.appendChild(td);
+      });
+      $('holdBody').appendChild(tr);
+    });
+
+  [['Paycheck', 'Income', 0, 3842], ['Groceries', 'Food', 1, -164.27], ['Index fund purchase', 'Moved to investments', 2, -750],
+    ['Electric bill', 'Utilities', 4, -118.4], ['Mortgage', 'Housing', 7, -1910]]
+    .forEach(([name, kind, ago, amt]) => {
+      const li = el('li'), d = new Date(today);
+      d.setDate(d.getDate() - ago);
+      li.appendChild(el('span', null, name));
+      li.appendChild(el('span', 'amount' + (amt > 0 ? ' up' : ''), (amt > 0 ? '+' : '−') + usd(Math.abs(amt), true)));
+      li.appendChild(el('span', 'when', (ago === 0 ? 'Today' : ago === 1 ? 'Yesterday' : shortDate(d)) + ' · ' + kind));
+      $('activity').appendChild(li);
+    });
+})();
+
+/* ================= go ================= */
+drawSunPath();
+rebuildStrips();
+renderPerf();
+renderBudget();
+invalidate();
+let resizeTimer = 0;
+const onResize = () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (!$('perfChart').hidden) renderPerf(); renderBudget(); }, 80); };
+if (window.ResizeObserver) new ResizeObserver(onResize).observe($('perfChart').parentNode);
+window.addEventListener('resize', onResize);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(onResize);
+})();
+</script>
+</body>
+</html>

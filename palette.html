@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Ambient palette sheet</title>
+<style>
+body{margin:0;font:13px/1.35 system-ui,sans-serif;background:#777;display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.s{padding:18px 18px 26px;min-height:250px}
+.s h4{margin:0 0 10px;font-size:12px;font-weight:600}
+.sheet{padding:1px;display:grid;grid-template-columns:repeat(3,1fr);gap:1px}
+.c{padding:10px;min-height:54px}
+.c.w{grid-column:1/-1}
+.big{font-size:22px;font-weight:650;letter-spacing:-.01em}
+.btn{display:inline-block;padding:3px 9px;margin-top:6px;border-radius:12px;font-size:12px}
+.bar{height:8px;margin-top:6px}
+</style><script src="dist/ambient.global.js"></script></head><body><script>
+const A=Ambient, day=342, OPTS={prefix:'',fixed:{gain:{h:152,c:0.15},loss:{h:27,c:0.19},warn:{h:68,c:0.15}}};
+const S=(label,env,cross)=>{
+  const r=A.read(env,cross,OPTS), t=r.tokens, c=r.css, a=r.atm;
+  const d=document.createElement('div'); d.className='s'; d.style.background=t.bg.hex; d.style.color=t.ink.hex;
+  d.innerHTML=`<h4>${label} · ${Math.round(a.lux)} lx · K ${a.K.toFixed(2)} · ${Math.round(a.vivid*100)}%</h4>
+  <div class="sheet" style="background:${t.line.hex};box-shadow:${c['--shadow-sheet']}">
+    <div class="c w" style="background:${t.surface.hex}"><div class="big">$482,310</div>
+      <span style="color:${t.ink2.hex}">Secondary text</span> · <span style="color:${t.ink3.hex}">quiet text</span> ·
+      <span style="color:${t.accent.hex};font-weight:600">accent</span> · <span style="color:${t.gain.hex}">▲ gain</span> · <span style="color:${t.loss.hex}">▼ loss</span>
+      <div><span class="btn" style="background:${t.accent.hex};color:${t.onAccent.hex}">Pressed</span>
+      <span class="btn" style="background:${t.well.hex};border:1px solid ${t.lineStrong.hex}">Button</span>
+      <span class="btn" style="background:${t.gainWash.hex};color:${t.gain.hex}">▲ $375</span></div></div>
+    ${[t.plane1,t.plane2,t.plane3].map((p,i)=>`<div class="c" style="background:${p.hex}"><b>${a.planes[i]}</b><div class="big">31%</div><div class="bar" style="background:${t.ink.hex};width:${40+i*20}%"></div></div>`).join('')}
+  </div>
+  <p style="margin:22px 0 0">Body text on the ground. <span style="color:${t.ink2.hex}">Secondary.</span> <span style="color:${t.ink3.hex}">Quiet.</span> <span style="color:${t.accent.hex}">Accent.</span></p>`;
+  document.body.appendChild(d);
+};
+const E=(hour,sky,place,lux,d)=>({hour,day:d||day,lat:40,sky:A.SKIES[sky],place,lux});
+S('night 1am',E(1,'clear','inside'));
+S('lamps on 6:30',E(6.5,'clear','inside'));
+S('9 am',E(9,'clear','inside'));
+S('noon',E(12,'clear','inside'));
+S('2:30 pm',E(14.5,'clear','inside'));
+S('4:15 pm',E(16.25,'clear','inside'));
+S('evening 8 pm',E(20,'clear','inside'));
+S('11 pm',E(23,'clear','inside'));
+S('outside 7:30 sunrise',E(7.5,'clear','outside'));
+S('outside noon',E(12,'clear','outside'));
+S('outside 4:15',E(16.25,'clear','outside'));
+S('outside 4:45 sunset',E(16.75,'clear','outside'));
+S('some cloud noon',E(12,'partly','inside'));
+S('overcast noon',E(12,'overcast','inside'));
+S('rain noon',E(12,'rain','inside'));
+S('fog noon',E(12,'fog','inside'));
+S('snow noon',E(12,'snow','inside'));
+S('June noon inside',E(12,'clear','inside',undefined,172));
+S('dark room at noon',E(12,'clear','inside',3),0);
+S('outside dawn dark 7:00',E(7,'clear','outside'));
+</script></body></html>
