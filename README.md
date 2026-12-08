@@ -6,7 +6,9 @@ Light mode and dark mode are two fixed palettes and a toggle. Daylit is one func
 
 No dependencies. Under 7 KB gzipped. The core has no DOM in it and runs anywhere JavaScript does.
 
-> Not on npm yet. The package will be published as `daylit`.
+```bash
+pnpm add daylit
+```
 
 ## The film
 
@@ -207,7 +209,7 @@ pnpm test
 
 `pnpm test` builds `dist/` and runs the sweep. `node check.js show` prints the palette through a day.
 
-`dist/` holds two builds of the same library: `daylit.global.js` for a script tag (`window.Daylit`), and `daylit.js`, one ES module, for copying into a project with `index.d.ts` beside it while the package is unpublished. Both are checked in, so the two demo pages work from any static file server.
+`dist/` holds two builds of the same library: `daylit.global.js` for a script tag (`window.Daylit`), and `daylit.js`, one ES module, for copying into a project with `index.d.ts` beside it when you would rather not install the package. Both are checked in, so the two demo pages work from any static file server.
 
 ## License
 

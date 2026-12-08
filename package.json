@@ -1,7 +1,6 @@
 {
   "name": "daylit",
   "version": "0.1.0",
-  "private": true,
   "description": "Page color solved from the light (sun, sky and room) in place of a light/dark switch, with text contrast held throughout.",
   "keywords": [
     "theme",
@@ -14,6 +13,13 @@
     "ambient-light"
   ],
   "license": "MIT",
+  "author": "Club West Creative (https://clubwestcreative.com)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/club-west/daylit.git"
+  },
+  "homepage": "https://github.com/club-west/daylit#readme",
+  "bugs": "https://github.com/club-west/daylit/issues",
   "type": "module",
   "sideEffects": false,
   "main": "./src/index.js",
