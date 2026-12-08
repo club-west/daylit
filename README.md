@@ -199,7 +199,9 @@ pnpm install
 pnpm test
 ```
 
-`pnpm test` builds `dist/ambient.global.js` and runs the sweep. `node check.js show` prints the palette through a day. `dist/` is checked in so the two demo pages work from any static file server.
+`pnpm test` builds `dist/` and runs the sweep. `node check.js show` prints the palette through a day.
+
+`dist/` holds two builds of the same library: `ambient.global.js` for a script tag (`window.Ambient`), and `ambient.js`, one ES module, for copying into a project with `index.d.ts` beside it while the package is unpublished. Both are checked in, so the two demo pages work from any static file server.
 
 ## License
 

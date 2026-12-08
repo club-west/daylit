@@ -33,7 +33,7 @@
     "index.d.ts"
   ],
   "scripts": {
-    "build": "esbuild src/index.js --bundle --format=iife --global-name=Ambient --minify \"--banner:js=/*! Ambient: page color solved from the light. MIT. */ /* eslint-disable */\" --target=es2019 --outfile=dist/ambient.global.js",
+    "build": "esbuild src/index.js --bundle --format=iife --global-name=Ambient --minify \"--banner:js=/*! Ambient: page color solved from the light. MIT. */ /* eslint-disable */\" --target=es2019 --outfile=dist/ambient.global.js && esbuild src/index.js --bundle --format=esm --minify \"--banner:js=/*! Ambient: page color solved from the light. MIT. */ /* eslint-disable */\" --target=es2019 --outfile=dist/ambient.js",
     "check": "node check.js",
     "test": "pnpm build && node check.js"
   },
