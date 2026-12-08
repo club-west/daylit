@@ -8,6 +8,12 @@ No dependencies. Under 7 KB gzipped. The core has no DOM in it and runs anywhere
 
 > Not on npm yet. The package will be published as `daylit`.
 
+## The film
+
+https://github.com/user-attachments/assets/eb5ff575-3db0-4b3f-b275-ca62608fe52b
+
+One December day in Cookeville, Tennessee, from before sunrise to after dark, in 34 seconds. The same system runs live as the Experimental theme in the footer of [clubwestcreative.com](https://clubwestcreative.com).
+
 ## Start
 
 ```html
