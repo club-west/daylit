@@ -1,5 +1,5 @@
 {
-  "name": "@clubwest/ambient",
+  "name": "daylit",
   "version": "0.1.0",
   "private": true,
   "description": "Page color solved from the light (sun, sky and room) in place of a light/dark switch, with text contrast held throughout.",
@@ -23,17 +23,17 @@
       "types": "./index.d.ts",
       "default": "./src/index.js"
     },
-    "./global": "./dist/ambient.global.js"
+    "./global": "./dist/daylit.global.js"
   },
-  "unpkg": "./dist/ambient.global.js",
-  "jsdelivr": "./dist/ambient.global.js",
+  "unpkg": "./dist/daylit.global.js",
+  "jsdelivr": "./dist/daylit.global.js",
   "files": [
     "src",
     "dist",
     "index.d.ts"
   ],
   "scripts": {
-    "build": "esbuild src/index.js --bundle --format=iife --global-name=Ambient --minify \"--banner:js=/*! Ambient: page color solved from the light. MIT. */ /* eslint-disable */\" --target=es2019 --outfile=dist/ambient.global.js && esbuild src/index.js --bundle --format=esm --minify \"--banner:js=/*! Ambient: page color solved from the light. MIT. */ /* eslint-disable */\" --target=es2019 --outfile=dist/ambient.js",
+    "build": "esbuild src/index.js --bundle --format=iife --global-name=Daylit --minify \"--banner:js=/*! Daylit: page color solved from the light. MIT. */ /* eslint-disable */\" --target=es2019 --outfile=dist/daylit.global.js && esbuild src/index.js --bundle --format=esm --minify \"--banner:js=/*! Daylit: page color solved from the light. MIT. */ /* eslint-disable */\" --target=es2019 --outfile=dist/daylit.js",
     "check": "node check.js",
     "test": "pnpm build && node check.js"
   },

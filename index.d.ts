@@ -64,7 +64,7 @@ export interface ReadOptions {
    * ground. 'surface': the paper's own hue at the well's depth, for a page that is all paper.
    */
   well?: 'shade' | 'surface';
-  /** Custom property prefix. Default 'ambient' (`--ambient-bg`). Pass '' for bare names (`--bg`). */
+  /** Custom property prefix. Default 'daylit' (`--daylit-bg`). Pass '' for bare names (`--bg`). */
   prefix?: string;
   /** 'more' holds every text color to 7:1 instead of 4.5:1 and draws edges harder. */
   contrast?: 'more';

@@ -79,13 +79,13 @@ const TOKENS = ['bg', 'surface', 'well', 'line', 'lineStrong', 'ink', 'ink2', 'i
 function named(given, taken) {
   return Object.keys(given || {}).map((name) => {
     if (!/^[a-z][a-zA-Z0-9]*$/.test(name) || taken.includes(name) || /Wash$|^on[A-Z]/.test(name))
-      throw new TypeError('ambient: "' + name + '" cannot be the name of a color here');
+      throw new TypeError('daylit: "' + name + '" cannot be the name of a color here');
     taken.push(name);
     const v = given[name];
     if (typeof v === 'number') return { name, h: v, C: 0.15, L: null };
     if (typeof v === 'string') { const c = fromHex(v); return { name, h: c.h, C: c.C, L: c.L }; }
     if (v && Number.isFinite(v.h)) return { name, h: v.h, C: v.c == null ? 0.15 : v.c, L: v.l == null ? null : v.l };
-    throw new TypeError('ambient: "' + name + '" must be a hue in degrees, { h, c, l } or a hex color');
+    throw new TypeError('daylit: "' + name + '" must be a hue in degrees, { h, c, l } or a hex color');
   });
 }
 
@@ -113,7 +113,7 @@ export function read(env, cross, options) {
   // How strongly the page itself takes the color of the light: 1 is the full painting, 0 is neutral paper and ink.
   const tint = opts.tint == null ? 1 : clamp(opts.tint, 0, 1);
   if (opts.well != null && opts.well !== 'shade' && opts.well !== 'surface')
-    throw new TypeError('ambient: well is "shade" or "surface", not "' + opts.well + '"');
+    throw new TypeError('daylit: well is "shade" or "surface", not "' + opts.well + '"');
 
   const glare = sstep(x, 3.3, 4.6);
   const clarity = clamp(1 - Math.max(sky.cloud * 0.85, sky.haze, sky.wet * 0.9), 0, 1);
@@ -276,7 +276,7 @@ export function read(env, cross, options) {
     tokens[f.name] = worst(own.Y, Ys) >= SEEN ? own : solve(f.h, C, SEEN, Ys, darker, darker ? Math.min(L, near) : Math.max(L, near));
   }
 
-  const pre = '--' + (opts.prefix == null ? 'ambient' : opts.prefix) + (opts.prefix === '' ? '' : '-');
+  const pre = '--' + (opts.prefix == null ? 'daylit' : opts.prefix) + (opts.prefix === '' ? '' : '-');
   const css = {};
   for (const k in tokens) css[pre + dash(k)] = tokens[k].hex;
   css[pre + 'shadow-sheet'] = shadowSheet;

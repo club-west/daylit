@@ -101,9 +101,9 @@ const lamps = (h) => Math.min(sstep(h, 5.75, 6.75), 1 - sstep(h, 21, 23.5));
    sky is { cloud, wet, haze, snow } or the name of one in SKIES. */
 export function settle(env) {
   if (!env || !Number.isFinite(env.hour) || !Number.isFinite(env.day))
-    throw new TypeError('ambient: env.hour (solar hour, 0 to 24) and env.day (day of the year) are required; solar() gives both');
+    throw new TypeError('daylit: env.hour (solar hour, 0 to 24) and env.day (day of the year) are required; solar() gives both');
   const s = typeof env.sky === 'string' ? SKIES[env.sky] : env.sky || {};
-  if (!s) throw new TypeError('ambient: no sky called "' + env.sky + '"; the names are ' + Object.keys(SKIES).join(', '));
+  if (!s) throw new TypeError('daylit: no sky called "' + env.sky + '"; the names are ' + Object.keys(SKIES).join(', '));
   return {
     hour: env.hour, day: env.day, lat: env.lat == null ? 40 : env.lat,
     sky: { cloud: s.cloud || 0, wet: s.wet || 0, haze: s.haze || 0, snow: s.snow || 0 },

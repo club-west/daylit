@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ambient Color System</title>
-<meta name="claude:search" content="A showcase of a color system with no fixed light or dark mode, built on color theory. The sun's position picks the hues from Itten's color wheel (the light, its complementary shade and a triad of flat planes), the sky sets saturation and room light sets lightness, on an example household finance dashboard with live tokens and contrast figures. Also called an adaptive, ambient, environment-aware or continuous theme; Fauvist and Bauhaus color.">
+<title>Daylit Color System</title>
+<meta name="claude:search" content="A showcase of a color system with no fixed light or dark mode, built on color theory. The sun's position picks the hues from Itten's color wheel (the light, its complementary shade and a triad of flat planes), the sky sets saturation and room light sets lightness, on an example household finance dashboard with live tokens and contrast figures. Also called an adaptive, daylit, environment-aware or continuous theme; Fauvist and Bauhaus color.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght,GRAD@8..144,25..151,100..1000,-200..150&display=swap" rel="stylesheet">
@@ -334,18 +334,18 @@ code { font-family: var(--mono); font-size: 0.92em; }
   .notes { margin-top: 56px; }
 }
 </style>
-<script src="dist/ambient.global.js"></script>
+<script src="dist/daylit.global.js"></script>
 <script>
 /* Solve the first frame before anything paints, so the page never flashes the wrong side. */
 (function () {
-  var A = window.Ambient, d = new Date();
+  var A = window.Daylit, d = new Date();
   /* This page keeps bare property names (--bg, --ink) and adds three hues for money. */
   var OPTS = { prefix: '', fixed: { gain: { h: 152, c: 0.15 }, loss: { h: 27, c: 0.19 }, warn: { h: 68, c: 0.15 } } };
-  window.readAmbient = function (env, cross) { return A.read(env, cross, OPTS); };
+  window.readDaylit = function (env, cross) { return A.read(env, cross, OPTS); };
   var day = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
   var env = { hour: d.getHours() + d.getMinutes() / 60, day: day, lat: 40, sky: Object.assign({}, A.SKIES.clear), place: 'inside' };
   var regime = A.sideOf(null, env);
-  var out = readAmbient(env, regime === 'light' ? 1 : 0), s = document.documentElement.style;
+  var out = readDaylit(env, regime === 'light' ? 1 : 0), s = document.documentElement.style;
   for (var k in out.css) s.setProperty(k, out.css[k]);
   s.colorScheme = out.scheme;
   window.__boot = { env: env, regime: regime, day: day };
@@ -589,22 +589,22 @@ code { font-family: var(--mono); font-size: 0.92em; }
   <section class="notes" aria-labelledby="useTitle">
     <h2 id="useTitle">Using it</h2>
     <p>The engine is a small library with no dependencies. On a real page, <code>watch()</code> reads the clock, estimates the light and keeps the custom properties current. Components only ever reference those.</p>
-<pre><code>const ambient = Ambient.watch({
+<pre><code>const daylit = Daylit.watch({
   lat: 36.2, lon: -85.5,          // rough is fine; neither leaves the page
   fixed: { brand: '#c8553d' },    // hues that must not move with the sun
 });
 
 /* when a forecast arrives */
-ambient.set({ sky: Ambient.skyFromWMO(code, cloudCover) });
+daylit.set({ sky: Daylit.skyFromWMO(code, cloudCover) });
 
 /* then, anywhere */
-body   { background: var(--ambient-bg); color: var(--ambient-ink);
-         font-variation-settings: "GRAD" var(--ambient-grade); }
-.card  { background: var(--ambient-surface);
-         box-shadow: var(--ambient-shadow-sheet); }
-.label { color: var(--ambient-ink-2); }
-.tile  { background: var(--ambient-plane-1); }  /* text on a plane is ink */
-.buy   { background: var(--ambient-brand); color: var(--ambient-on-brand); }</code></pre>
+body   { background: var(--daylit-bg); color: var(--daylit-ink);
+         font-variation-settings: "GRAD" var(--daylit-grade); }
+.card  { background: var(--daylit-surface);
+         box-shadow: var(--daylit-shadow-sheet); }
+.label { color: var(--daylit-ink-2); }
+.tile  { background: var(--daylit-plane-1); }  /* text on a plane is ink */
+.buy   { background: var(--daylit-brand); color: var(--daylit-on-brand); }</code></pre>
   </section>
 </main>
 </div>
@@ -612,7 +612,7 @@ body   { background: var(--ambient-bg); color: var(--ambient-ink);
 <script>
 (function () {
 'use strict';
-const A = window.Ambient;
+const A = window.Daylit;
 const $ = (id) => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 const svgEl = (tag, attrs, text) => {
@@ -750,7 +750,7 @@ function frame(now) {
     state.cross = goal > state.cross ? Math.min(goal, state.cross + step) : Math.max(goal, state.cross - step);
     if (state.cross !== goal) busy = true;
   }
-  apply(readAmbient(env, state.cross));
+  apply(readDaylit(env, state.cross));
   if (busy) invalidate(); else last = 0;
 }
 
@@ -770,7 +770,7 @@ function rebuildStrips() {
   for (let i = 0; i <= N; i++) {
     const env = Object.assign({}, base, { hour: Math.min(23.999, i / N * 24) });
     regime = A.sideOf(regime, env);
-    const t = readAmbient(env, regime === 'light' ? 1 : 0).tokens, at = (i / N * 100).toFixed(2) + '%';
+    const t = readDaylit(env, regime === 'light' ? 1 : 0).tokens, at = (i / N * 100).toFixed(2) + '%';
     [['bandGround', t.bg], ['bandPaper', t.surface], ['bandP1', t.plane1], ['bandP2', t.plane2], ['bandP3', t.plane3], ['bandInk', t.ink]]
       .forEach(([id, c]) => rows[id].push(c.hex + ' ' + at));
   }
@@ -781,7 +781,7 @@ function rebuildStrips() {
   for (let i = 0; i <= M; i++) {
     const lux = Math.pow(10, -0.5 + 5.5 * i / M);
     const env = { hour: state.hour, day: state.day, lat: 40, sky: sky, place: state.place, lux: lux };
-    stops.push(readAmbient(env, lux > 40 ? 1 : 0).tokens.bg.hex + ' ' + (i / M * 100).toFixed(1) + '%');
+    stops.push(readDaylit(env, lux > 40 ? 1 : 0).tokens.bg.hex + ' ' + (i / M * 100).toFixed(1) + '%');
   }
   rootStyle.setProperty('--lux-track', 'linear-gradient(to right,' + stops.join(',') + ')');
 }

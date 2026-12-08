@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Ambient palette sheet</title>
+<html lang="en"><head><meta charset="utf-8"><title>Daylit palette sheet</title>
 <style>
 body{margin:0;font:13px/1.35 system-ui,sans-serif;background:#777;display:grid;grid-template-columns:repeat(4,1fr);gap:0}
 .s{padding:18px 18px 26px;min-height:250px}
@@ -10,8 +10,8 @@ body{margin:0;font:13px/1.35 system-ui,sans-serif;background:#777;display:grid;g
 .big{font-size:22px;font-weight:650;letter-spacing:-.01em}
 .btn{display:inline-block;padding:3px 9px;margin-top:6px;border-radius:12px;font-size:12px}
 .bar{height:8px;margin-top:6px}
-</style><script src="dist/ambient.global.js"></script></head><body><script>
-const A=Ambient, day=342, OPTS={prefix:'',fixed:{gain:{h:152,c:0.15},loss:{h:27,c:0.19},warn:{h:68,c:0.15}}};
+</style><script src="dist/daylit.global.js"></script></head><body><script>
+const A=Daylit, day=342, OPTS={prefix:'',fixed:{gain:{h:152,c:0.15},loss:{h:27,c:0.19},warn:{h:68,c:0.15}}};
 const S=(label,env,cross)=>{
   const r=A.read(env,cross,OPTS), t=r.tokens, c=r.css, a=r.atm;
   const d=document.createElement('div'); d.className='s'; d.style.background=t.bg.hex; d.style.color=t.ink.hex;

@@ -121,10 +121,10 @@ expect(clash, 'the same name as a fixed hue and a shape should be refused');
 
 // Property names.
 const names = Object.keys(A.read({ hour: 12, day: 172 }, 1, { fixed: { brand: 30 } }).css);
-expect(names.includes('--ambient-ink-2') && names.includes('--ambient-on-brand') && names.includes('--ambient-brand-wash'), 'default prefix: ' + names.join(' '));
+expect(names.includes('--daylit-ink-2') && names.includes('--daylit-on-brand') && names.includes('--daylit-brand-wash'), 'default prefix: ' + names.join(' '));
 expect(Object.keys(A.read({ hour: 12, day: 172 }, 1, { prefix: '' }).css).includes('--ink-2'), 'empty prefix');
 expect(Object.keys(A.read({ hour: 12, day: 172 }, 1, { prefix: 'x' }).css).includes('--x-line-strong'), 'custom prefix');
-expect(/^:root \{\n {2}--ambient-bg: #[0-9a-f]{6};[\s\S]*color-scheme: (light|dark);\n\}\n$/.test(A.cssText(A.read({ hour: 12, day: 172 }))), 'cssText()');
+expect(/^:root \{\n {2}--daylit-bg: #[0-9a-f]{6};[\s\S]*color-scheme: (light|dark);\n\}\n$/.test(A.cssText(A.read({ hour: 12, day: 172 }))), 'cssText()');
 
 // A sky can be given by name, and a name that is not a sky is refused.
 const hexes = (sky) => JSON.stringify(A.read({ hour: 12, day: 172, sky }, 1).css);
@@ -166,19 +166,19 @@ const target = { style: { setProperty: (k, v) => { props[k] = v; }, removeProper
 let calls = 0;
 const w = A.watch({ target, hour: 12, day: 172, place: 'outside', fixed: { brand: '#c8553d' }, onChange: () => calls++ });
 expect(Object.keys(props).length === 29 && props['color-scheme'] === 'light' && w.read().side === 'light', 'watch(): first paint set ' + Object.keys(props).length + ' properties, scheme ' + props['color-scheme']);
-const noonBg = props['--ambient-bg'];
+const noonBg = props['--daylit-bg'];
 w.set({ hour: 0.5 });
 expect(w.read().side === 'dark' && props['color-scheme'] === 'dark', 'watch(): midnight outside should be the dark side');
 w.set({ mode: 'light' });
 expect(w.read().side === 'light' && props['color-scheme'] === 'light', 'watch(): mode "light" should hold the light side at midnight');
 w.set({ mode: 'auto', hour: 12, sky: A.SKIES.overcast });
-expect(w.read().side === 'light' && props['--ambient-bg'] !== noonBg, 'watch(): an overcast noon should differ from a clear one');
+expect(w.read().side === 'light' && props['--daylit-bg'] !== noonBg, 'watch(): an overcast noon should differ from a clear one');
 w.set({ mode: 'dark' });
 expect(w.read().side === 'dark', 'watch(): mode "dark" should hold the dark side at noon');
 expect(calls === 5, 'watch(): onChange ran ' + calls + ' times, expected 5');
-const strong = props['--ambient-surface'];
+const strong = props['--daylit-surface'];
 w.set({ tint: 0 });
-expect(props['--ambient-surface'] !== strong, 'watch(): tint should reach the reading');
+expect(props['--daylit-surface'] !== strong, 'watch(): tint should reach the reading');
 w.stop();
 expect(Object.keys(props).length === 29, 'watch(): stop() should leave the properties in place');
 w.stop(true);

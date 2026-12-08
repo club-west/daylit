@@ -1,32 +1,32 @@
-# Ambient
+# Daylit
 
 Page color solved from the light, in place of a light/dark switch.
 
-Light mode and dark mode are two fixed palettes and a toggle. Ambient is one function: it takes the time, the place and the sky, estimates the light a reader is sitting in, and returns a palette for exactly that light. The sun's position sets the hue, the sky sets the saturation, the amount of light sets the lightness. Every text color is solved against the surfaces it sits on, so contrast holds at noon, at dusk and at every point between.
+Light mode and dark mode are two fixed palettes and a toggle. Daylit is one function: it takes the time, the place and the sky, estimates the light a reader is sitting in, and returns a palette for exactly that light. The sun's position sets the hue, the sky sets the saturation, the amount of light sets the lightness. Every text color is solved against the surfaces it sits on, so contrast holds at noon, at dusk and at every point between.
 
 No dependencies. Under 7 KB gzipped. The core has no DOM in it and runs anywhere JavaScript does.
 
-> The package name `@clubwest/ambient` is a placeholder and nothing is published yet.
+> Not on npm yet. The package will be published as `daylit`.
 
 ## Start
 
 ```html
-<script src="dist/ambient.global.js"></script>
+<script src="dist/daylit.global.js"></script>
 <script>
-  Ambient.watch();
+  Daylit.watch();
 </script>
 <style>
-  body  { background: var(--ambient-bg); color: var(--ambient-ink); }
-  .card { background: var(--ambient-surface); box-shadow: var(--ambient-shadow-sheet); }
-  a     { color: var(--ambient-accent); }
+  body  { background: var(--daylit-bg); color: var(--daylit-ink); }
+  .card { background: var(--daylit-surface); box-shadow: var(--daylit-shadow-sheet); }
+  a     { color: var(--daylit-accent); }
 </style>
 ```
 
 Put both scripts in the `<head>`, ahead of your styles, so the first paint is already right. With a bundler:
 
 ```js
-import { watch } from '@clubwest/ambient';
-const ambient = watch({ lat: 36.2, lon: -85.5 });
+import { watch } from 'daylit';
+const daylit = watch({ lat: 36.2, lon: -85.5 });
 ```
 
 `watch()` sets the properties on the document element now, again every minute, and when the tab comes back into view. [example.html](example.html) is a complete page; [index.html](index.html) is a simulator where you can drag the day and the weather around.
@@ -50,12 +50,12 @@ The library makes no network requests and stores nothing. Coordinates you pass s
 // Open-Meteo, as one example of a forecast source. This sends the coordinates to them.
 const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,cloud_cover`;
 const { current } = await (await fetch(url)).json();
-ambient.set({ sky: skyFromWMO(current.weather_code, current.cloud_cover) });
+daylit.set({ sky: skyFromWMO(current.weather_code, current.cloud_cover) });
 ```
 
 ## The properties
 
-All are prefixed `--ambient-` unless you pass another `prefix` (or `''` for bare names).
+All are prefixed `--daylit-` unless you pass another `prefix` (or `''` for bare names).
 
 | Property | Use |
 | --- | --- |
@@ -84,14 +84,14 @@ The accent moves with the sun. Colors that carry meaning should not, so name the
 watch({ fixed: { brand: '#c8553d', success: 152, danger: { h: 27, c: 0.19 } } });
 ```
 
-Each name adds three properties: `--ambient-brand` (reads as text on every surface), `--ambient-brand-wash` (a pale fill that it reads on) and `--ambient-on-brand` (text for a fill of it). A value is a hex color, a hue in degrees (OKLCH), or `{ h, c, l }`.
+Each name adds three properties: `--daylit-brand` (reads as text on every surface), `--daylit-brand-wash` (a pale fill that it reads on) and `--daylit-on-brand` (text for a fill of it). A value is a hex color, a hue in degrees (OKLCH), or `{ h, c, l }`.
 
 The hue never changes. A color given as hex is used exactly as written whenever it already passes on the page; when it does not, only its lightness moves, and only as far as it has to.
 
 Colors that never carry text (a logo, an illustration, cut paper) are shapes. A shape adds one property and is left exactly as written; it moves only if it would disappear into the page.
 
 ```js
-watch({ shapes: { ochre: '#f0b13a', cobalt: '#1f4bd8' } });   // --ambient-ochre, --ambient-cobalt
+watch({ shapes: { ochre: '#f0b13a', cobalt: '#1f4bd8' } });   // --daylit-ochre, --daylit-cobalt
 ```
 
 ## How much color
@@ -113,8 +113,8 @@ watch({ tint: 0.35, well: 'surface' });
 Some people need a dark page at noon. Give them the choice and remember it yourself:
 
 ```js
-const ambient = watch({ mode: localStorage.getItem('side') || 'auto' });
-ambient.set({ mode: 'dark' });
+const daylit = watch({ mode: localStorage.getItem('side') || 'auto' });
+daylit.set({ mode: 'dark' });
 ```
 
 | `mode` | Which side of the crossing |
@@ -138,13 +138,13 @@ In every mode the hue, saturation and lightness within that side still follow th
 `read()` is the engine: environment in, tokens out. Use it on a server, in a build step, in a canvas, or to print a static fallback.
 
 ```js
-import { read, solar, cssText } from '@clubwest/ambient';
+import { read, solar, cssText } from 'daylit';
 
 const env = { ...solar(new Date(), lon), lat, place: 'inside', sky: { cloud: 0.4 } };
 const { tokens, css, scheme, atm } = read(env);
 
 tokens.ink.hex;        // for example '#100934'
-cssText(read(env));    // ':root { --ambient-bg: …; color-scheme: light; }'
+cssText(read(env));    // ':root { --daylit-bg: …; color-scheme: light; }'
 ```
 
 `hour` is the solar hour (the sun is highest at 12), which is what `solar()` returns. The second argument to `read()` is the crossing, 0 for the dark side to 1 for the light side; leave it out and the light picks.
@@ -166,7 +166,7 @@ For a server-rendered first paint, or for readers without JavaScript, put `cssTe
 | `fixed`, `shapes` | none | Your own colors, as above. |
 | `tint` | `1` | How strongly the page takes the color of the light, 0 to 1. |
 | `well` | `'shade'` | `'surface'` keeps wells in the paper's hue. |
-| `prefix` | `'ambient'` | Property prefix. |
+| `prefix` | `'daylit'` | Property prefix. |
 | `contrast` | from the media query | `'more'` to force it. |
 | `interval` | `60000` | Milliseconds between readings. |
 | `hour`, `day` | from the clock | Pin the sun's clock, for demos and tests. |
@@ -201,7 +201,7 @@ pnpm test
 
 `pnpm test` builds `dist/` and runs the sweep. `node check.js show` prints the palette through a day.
 
-`dist/` holds two builds of the same library: `ambient.global.js` for a script tag (`window.Ambient`), and `ambient.js`, one ES module, for copying into a project with `index.d.ts` beside it while the package is unpublished. Both are checked in, so the two demo pages work from any static file server.
+`dist/` holds two builds of the same library: `daylit.global.js` for a script tag (`window.Daylit`), and `daylit.js`, one ES module, for copying into a project with `index.d.ts` beside it while the package is unpublished. Both are checked in, so the two demo pages work from any static file server.
 
 ## License
 

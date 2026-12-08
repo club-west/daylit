@@ -1,5 +1,5 @@
 /*
- * Ambient: page color solved from the light, in place of a light/dark switch.
+ * Daylit: page color solved from the light, in place of a light/dark switch.
  *
  *   watch()        keep an element's custom properties in step with the light
  *   read()         environment in, tokens out; pure, runs anywhere

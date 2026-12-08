@@ -56,7 +56,7 @@ export const mix = (c1, c2, t) => fromLab(lerp(c1.L, c2.L, t), lerp(c1.a, c2.a, 
 /* '#rgb' or '#rrggbb' -> the same color in OKLCH. */
 export function fromHex(hex) {
   const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(hex).trim());
-  if (!m) throw new TypeError('ambient: not a hex color: ' + hex);
+  if (!m) throw new TypeError('daylit: not a hex color: ' + hex);
   const s = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1];
   const [r, g, b] = [0, 2, 4].map((i) => decode(parseInt(s.slice(i, i + 2), 16) / 255));
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);

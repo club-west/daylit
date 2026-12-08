@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ambient: the whole integration</title>
+<title>Daylit: the whole integration</title>
 
 <!-- 1. The library, and one call, before first paint so the page never flashes the wrong side. -->
-<script src="dist/ambient.global.js"></script>
+<script src="dist/daylit.global.js"></script>
 <script>
   var saved = {};
-  try { saved = JSON.parse(localStorage.getItem('ambient-example') || '{}'); } catch (e) {}
-  window.ambient = Ambient.watch({
+  try { saved = JSON.parse(localStorage.getItem('daylit-example') || '{}'); } catch (e) {}
+  window.daylit = Daylit.watch({
     mode: saved.mode || 'auto',           // the reader's choice, if they made one
     place: saved.place || 'inside',
     fixed: { brand: '#c8553d', good: 152, bad: 27 },   // hues that must not move with the sun
@@ -22,44 +22,44 @@
   * { box-sizing: border-box; }
   body {
     margin: 0; padding: 56px 24px 96px;
-    background: var(--ambient-bg); color: var(--ambient-ink);
+    background: var(--daylit-bg); color: var(--daylit-ink);
     font: 17px/1.55 ui-serif, Georgia, "Times New Roman", serif;
   }
   main { max-width: 640px; margin: 0 auto; }
   h1 { font-size: 34px; line-height: 1.12; letter-spacing: -0.01em; margin: 0 0 16px; font-weight: 600; text-wrap: balance; }
   h2 { font-size: 20px; margin: 0 0 12px; font-weight: 600; }
-  p { margin: 0 0 16px; color: var(--ambient-ink-2); }
-  a { color: var(--ambient-accent); text-underline-offset: 3px; }
-  small, .quiet { color: var(--ambient-ink-3); font-size: 14px; }
-  code { font: 14px/1.4 ui-monospace, Menlo, monospace; background: var(--ambient-well); padding: 1px 5px; }
-  :focus-visible { outline: 2px solid var(--ambient-accent); outline-offset: 2px; }
+  p { margin: 0 0 16px; color: var(--daylit-ink-2); }
+  a { color: var(--daylit-accent); text-underline-offset: 3px; }
+  small, .quiet { color: var(--daylit-ink-3); font-size: 14px; }
+  code { font: 14px/1.4 ui-monospace, Menlo, monospace; background: var(--daylit-well); padding: 1px 5px; }
+  :focus-visible { outline: 2px solid var(--daylit-accent); outline-offset: 2px; }
 
   .sheet {
-    background: var(--ambient-surface); border: 1px solid var(--ambient-line);
-    box-shadow: var(--ambient-shadow-sheet); padding: 24px; margin: 32px 0;
+    background: var(--daylit-surface); border: 1px solid var(--daylit-line);
+    box-shadow: var(--daylit-shadow-sheet); padding: 24px; margin: 32px 0;
   }
   dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; margin: 0; font: 15px/1.4 ui-sans-serif, system-ui, sans-serif; }
-  dt { color: var(--ambient-ink-3); }
+  dt { color: var(--daylit-ink-3); }
   dd { margin: 0; font-variant-numeric: tabular-nums; }
 
   .controls { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: end; font: 14px/1.3 ui-sans-serif, system-ui, sans-serif; }
-  label { display: grid; gap: 5px; color: var(--ambient-ink-2); }
+  label { display: grid; gap: 5px; color: var(--daylit-ink-2); }
   select, button, input {
-    font: inherit; font-size: 15px; color: var(--ambient-ink); min-height: 40px; padding: 0 12px; border-radius: 0;
-    background: var(--ambient-well); border: 1px solid var(--ambient-line-strong);
+    font: inherit; font-size: 15px; color: var(--daylit-ink); min-height: 40px; padding: 0 12px; border-radius: 0;
+    background: var(--daylit-well); border: 1px solid var(--daylit-line-strong);
   }
   button { cursor: pointer; }
-  button.brand { background: var(--ambient-brand); color: var(--ambient-on-brand); border-color: transparent; box-shadow: var(--ambient-shadow-raised); }
+  button.brand { background: var(--daylit-brand); color: var(--daylit-on-brand); border-color: transparent; box-shadow: var(--daylit-shadow-raised); }
   .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; font: 15px/1.3 ui-sans-serif, system-ui, sans-serif; }
   .pill { padding: 4px 10px; border-radius: 999px; }
-  .pill.good { background: var(--ambient-good-wash); color: var(--ambient-good); }
-  .pill.bad { background: var(--ambient-bad-wash); color: var(--ambient-bad); }
-  .pill.brand { background: var(--ambient-brand-wash); color: var(--ambient-brand); }
+  .pill.good { background: var(--daylit-good-wash); color: var(--daylit-good); }
+  .pill.bad { background: var(--daylit-bad-wash); color: var(--daylit-bad); }
+  .pill.brand { background: var(--daylit-brand-wash); color: var(--daylit-brand); }
   .planes { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 20px; }
   .planes div { padding: 18px 14px 40px; font: 14px/1.3 ui-sans-serif, system-ui, sans-serif; }
-  .planes div:nth-child(1) { background: var(--ambient-plane-1); }
-  .planes div:nth-child(2) { background: var(--ambient-plane-2); }
-  .planes div:nth-child(3) { background: var(--ambient-plane-3); }
+  .planes div:nth-child(1) { background: var(--daylit-plane-1); }
+  .planes div:nth-child(2) { background: var(--daylit-plane-2); }
+  .planes div:nth-child(3) { background: var(--daylit-plane-3); }
 </style>
 </head>
 <body>
@@ -122,31 +122,31 @@
   var lon; // set once the reader shares a location
   var clock = function (h) { var m = Math.round(h * 60) % 1440; return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
   function render(r) {
-    var a = r.atm, now = Ambient.solar(new Date(), lon);
+    var a = r.atm, now = Daylit.solar(new Date(), lon);
     $('rSolar').textContent = clock(now.hour);
     $('rSun').textContent = (a.sun.el >= 0 ? Math.round(a.sun.el) + '° above' : Math.round(-a.sun.el) + '° below') + ' the horizon';
     $('rLux').textContent = 'about ' + (a.lux >= 100 ? Math.round(a.lux / 10) * 10 : Math.round(a.lux)).toLocaleString() + ' lux';
     $('rHue').textContent = a.light + ', at ' + Math.round(a.vivid * 100) + '% strength';
     $('rSide').textContent = r.side + (a.e > 0 && a.e < 1 ? ' (crossing)' : '');
-    $('rInk').textContent = Ambient.worst(r.tokens.ink.Y, a.Ys).toFixed(1) + ' to 1 at worst';
+    $('rInk').textContent = Daylit.worst(r.tokens.ink.Y, a.Ys).toFixed(1) + ' to 1 at worst';
     ['p1', 'p2', 'p3'].forEach(function (id, i) { $(id).textContent = a.planes[i]; });
   }
-  Object.keys(Ambient.SKIES).forEach(function (k) { $('sky').add(new Option(Ambient.SKIES[k].label, k)); });
+  Object.keys(Daylit.SKIES).forEach(function (k) { $('sky').add(new Option(Daylit.SKIES[k].label, k)); });
   $('mode').value = saved.mode || 'auto';
   $('place').value = saved.place || 'inside';
-  var save = function () { try { localStorage.setItem('ambient-example', JSON.stringify({ mode: $('mode').value, place: $('place').value })); } catch (e) {} };
-  $('mode').onchange = function () { ambient.set({ mode: this.value }); save(); };
-  $('place').onchange = function () { ambient.set({ place: this.value }); save(); };
-  $('sky').onchange = function () { ambient.set({ sky: this.value }); };
+  var save = function () { try { localStorage.setItem('daylit-example', JSON.stringify({ mode: $('mode').value, place: $('place').value })); } catch (e) {} };
+  $('mode').onchange = function () { daylit.set({ mode: this.value }); save(); };
+  $('place').onchange = function () { daylit.set({ place: this.value }); save(); };
+  $('sky').onchange = function () { daylit.set({ sky: this.value }); };
   $('locate').onclick = function () {
     if (!navigator.geolocation) { $('locNote').textContent = 'This browser has no location service.'; return; }
     navigator.geolocation.getCurrentPosition(function (p) {
       lon = p.coords.longitude;
-      ambient.set({ lat: p.coords.latitude, lon: lon });
+      daylit.set({ lat: p.coords.latitude, lon: lon });
       $('locNote').textContent = 'Using ' + p.coords.latitude.toFixed(1) + '°, ' + p.coords.longitude.toFixed(1) + '°. Coordinates never leave this page.';
     }, function () { $('locNote').textContent = 'No location given. Still assuming 40° north and the middle of your time zone.'; });
   };
-  ambient.set({ onChange: render });
+  daylit.set({ onChange: render });
 </script>
 </body>
 </html>

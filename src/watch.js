@@ -3,10 +3,10 @@
  * Keeps an element's custom properties in step with the light: once now, once a
  * minute, and whenever the tab comes back. This is the only file that touches the DOM.
  *
- *   const ambient = watch({ lat, lon, fixed: { brand: '#c8553d' } })
- *   ambient.set({ sky: skyFromWMO(code, cloudCover) })
- *   ambient.set({ mode: 'dark' })
- *   ambient.stop()          // or stop(true) to also remove the properties
+ *   const daylit = watch({ lat, lon, fixed: { brand: '#c8553d' } })
+ *   daylit.set({ sky: skyFromWMO(code, cloudCover) })
+ *   daylit.set({ mode: 'dark' })
+ *   daylit.stop()          // or stop(true) to also remove the properties
  */
 import { sideOf, solar } from './light.js';
 import { read } from './read.js';
